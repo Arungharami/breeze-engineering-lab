@@ -1,0 +1,31 @@
+{
+  "name": "breeze-engineering-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Arun Kumar Gharami's independent engineering workspace for the BREEZE cooling-jacket challenge.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "seed:csv": "node scripts/export-seed-csv.ts",
+    "test": "node --test \"tests/*.test.ts\"",
+    "test:py": "python -m unittest discover -s calculations -p \"test_*.py\""
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "geist": "^1.9.2",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
