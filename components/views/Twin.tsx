@@ -39,7 +39,7 @@ export function Twin() {
   const run = sel ? simulate(sel) : null;
   const pts = run?.ok ? run.result.points : [];
   const thermal = [
-    { name: "Demand", points: pts.map((p) => ({ x: p.tMin, y: p.demandW })) },
+    { name: "Demand", points: pts.map((p) => ({ x: p.tMin, y: p.demandW })), dash: true },
     { name: "Cooling", points: pts.map((p) => ({ x: p.tMin, y: p.coolingW })) },
     { name: "Unmet", points: pts.map((p) => ({ x: p.tMin, y: p.unmetW })) },
   ];

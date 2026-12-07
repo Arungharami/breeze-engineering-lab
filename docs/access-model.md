@@ -3,9 +3,15 @@
 | Layer | Current state | Access |
 |---|---|---|
 | GitHub repository `Arungharami/breeze-engineering-lab` | Public | Anyone can read the code, docs and seed data |
-| Vercel project `breeze-engineering-lab` | Deploys from `main` | Serves static pages; contains no user data |
+| Vercel project `breeze-engineering-lab` | Production from `main`; previews from branches | Production is public; previews need Vercel login (Deployment Protection). Static pages only, no user data |
 | Workspace data | Browser local storage | Only the browser profile on the device where it was entered |
 | Exports (JSON, CSV, Markdown, PDF) | Local files | Whoever the files are shared with |
+
+## Public and confidential separation
+
+The Data & privacy page offers a **public-safe copy** that redacts official requirement details, competition notes, diary evidence and gate evidence (`lib/privacy.ts`). It is a safety net: review any export before sharing.
+
+A design for authenticated, shared storage is in [architecture-proposal-auth.md](architecture-proposal-auth.md). It is not implemented and needs the owner's authorisation.
 
 ## What must never be committed
 

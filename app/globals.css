@@ -313,6 +313,7 @@ tfoot td { font-weight: 600; background: var(--card-2); }
 .studio:fullscreen canvas, .fs-target:fullscreen .studio canvas { height: 100vh; }
 .studio-labels { position: absolute; inset: 0; pointer-events: none; }
 .studio-label { position: absolute; transform: translate(-50%, -120%); background: var(--card); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0.05rem 0.35rem; font-size: 0.72rem; white-space: nowrap; color: var(--ink); }
+.studio-label-below { transform: translate(-50%, 35%); border-style: dashed; }
 .studio-badge { position: absolute; left: 0.6rem; top: 0.6rem; }
 .heat-legend { height: 10px; border-radius: 5px; background: var(--heat-gradient); }
 .fs-target:fullscreen { background: var(--surface); padding: 1rem; overflow: auto; }

@@ -1,100 +1,106 @@
 # BREEZE Engineering Lab
 
-Engineering workspace for **Arun Kumar Gharami's independent entry** in the BREEZE Engineering Challenge: design a cooling jacket for people who work in extreme heat.
+Engineering research platform for **Arun Kumar Gharami's independent entry** in the BREEZE Engineering Challenge: design a cooling jacket for people who work in extreme heat.
 
 > Independent project. Not affiliated with, sponsored by or endorsed by ThermaLabs. Original branding.
 
-**Current stage: preparation.** Team selection and the official technical brief are pending. All exact performance targets are marked **"Pending official brief"** and remain editable.
+**Current stage: preparation.** Team selection and the official technical brief are pending. Every exact performance target is marked **"Pending official brief"**. Nothing in this repository is an official requirement, a validated result, a safety certification or a claim of standards compliance.
 
-## What it does
+## Modules
 
-| Section | Purpose |
-|---|---|
-| Overview | Stage, next tasks, open engineering questions, editable milestones, and deliverable progress calculated from task status |
-| Requirements | Editable records: ID, requirement, target, units, conditions, source, verification method, evidence, status, notes. Official requirements, proposed assumptions and the five submission deliverables are kept distinct. CSV export |
-| Concepts | Air circulation, evaporation, phase-change storage, circulating liquid and combined approaches. Weighted scoring matrix and a written selection rationale. Unsupported performance values stay blank |
-| Electrical budget | Component power table (each value marked battery-side or load-side), runtime calculator with validation, formulas, assumptions and limitations, plus an illustrative worked example |
-| Thermal feasibility | Stored-energy duration, liquid heat transport (ṁ·cp·ΔT) and active heat rejection (Q_rej = Q_ext + P_elec). Results are labelled as estimates. Each calculator asks for cited property sources |
-| Architecture | Block diagram (power, signal, heat), editable subsystem table, and OFF / MANUAL / AUTO / FAULT state plan. Marked as pending engineering validation |
-| Component list | Priced list with per-currency totals (no silent conversion), missing-price count, mass and power totals, CSV export |
-| Design diary | Dated entries with question, inputs, alternatives, decision, result and next action. Sample entries are flagged. Markdown export |
-| Verification | Evidence level per requirement (planned, calculated, simulated, measured), submission checklist, design summary, construction plan, limitations |
-| Report | Printable report built from live data (print or save as PDF), plus Markdown, CSV and JSON downloads |
-| Data & access | Storage status, JSON backup, validated import with confirmation, reset, access model |
+| Group | Page | Purpose |
+|---|---|---|
+| Programme | Mission control | Progress, gate readiness, traceability, evidence, risk, tests and research coverage, all derived from records with the formula shown. Lifecycle pipeline, recommended next actions, pending decisions, open questions |
+| | Competition | Application, agreement, NDA and brief status (status only, never their text), public dates, deliverables |
+| | Tasks & roadmap | Kanban (Backlog → Completed) with priority, owner, dependencies and blocked flags; decision gates that need evidence to pass; roadmap; lifecycle stage |
+| | Requirements | Official, assumption, proposed-target and deliverable records with calculation, decision and test links |
+| Research & design | Research centre | Literature library by 12 topics, with findings, limitations and a "metadata verified" flag. Nothing is generated |
+| | Concept studio | Six architectures including thermoelectric and hybrid; weighted decision matrix over ten criteria; selection rationale |
+| | Architecture | Block diagram, subsystem table, six-state control plan |
+| | 3D studio | three.js conceptual layout: front/back/side views, rotate, zoom, exploded view, layers, labels, fullscreen, 2D fallback. Not dimensionally validated |
+| Engineering labs | Thermal lab | Cooling demand, PCM/ice storage, liquid transport, heat rejection, convection, layered conduction, evaporation (Magnus, VPD, dew point), thermoelectric module. Formulas, stepwise working, warnings, sensitivity charts |
+| | Electrical lab | Component loads with per-component duty, runtime, battery Ah, mass, current and C-rate, protection notes, sensitivity charts. Converter loss applied once |
+| | Control simulator | OFF, MANUAL, AUTO, ECO, FAULT, EMERGENCY SHUTDOWN. Virtual panel, simulated sensors, latching E-stop, event log |
+| | Digital twin | Conceptual per-minute model of heat load, cooling, electrical draw, battery and storage; scenarios; time-series charts with table view. Every output labelled simulated |
+| Build & verify | Component library | Searchable parts catalogue with datasheet, supplier and verified date; add to BOM. Starts empty: prices and specs are never invented |
+| | Bill of materials | Price status (missing, estimate, listed, quoted), shipping, procurement status, alternatives, per-currency totals, CSV and print |
+| | Risk & FMEA | Hazards, failure modes, S/O/D ratings (whole numbers 1–10), RPN, residual risk, severity × occurrence matrix |
+| | Verification | Traceability matrix (requirement → calculation → decision → tests → evidence) and test plans. Evidence levels kept separate: proposed, calculated, simulated, bench-tested, validated |
+| Record & submit | Design diary | Timestamped entries (objective, research, decision, calculations, observations, evidence, problems, changes, next actions); search, date filter, Markdown, JSON, print. Samples labelled |
+| | Submission centre | Readiness checklist, deliverables, executive and design summaries, construction plan, limitations, all exports |
+| | Report | Full report (executive summary → appendices) rendered from the same Markdown as the download; print to PDF |
+| | Data & privacy | Storage status, JSON backup and validated restore, public-safe redacted export, reset, access model |
+
+Global: Ctrl/Cmd+K command palette searching pages and records, light and dark themes, collapsible sidebar, error boundary.
+
+## Stack
+
+Next.js 16 (App Router, static pages), React 19, TypeScript, plain CSS design tokens, `three` for the 3D studio. Charts are small hand-written SVG components.
+
+The master prompt preferred Tailwind, React Three Fiber, Recharts and Zod, but also said to keep the existing stack unless migration is justified. The v1 app already had a tested design system and a hand-written schema validator with clear error paths, so those were kept. Plain `three` covers the one 3D view without adding a React renderer. Chart needs (≤ 3 series, one axis, crosshair, table view) are met in about 150 lines without a charting library.
 
 ## Setup
 
-Requirements: Node.js ≥ 22.18 (tests use Node's built-in TypeScript support). Python ≥ 3.10 is needed for the calculation scripts.
+Node.js ≥ 22.18 (unit tests use Node's built-in TypeScript support). Python ≥ 3.10 for the calculation scripts.
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+npm run dev            # http://localhost:3000
 npm run typecheck
-npm test             # TypeScript reference cases, validation, persistence, CSV
-npm run test:py      # Python reference cases
-npm run build        # production build
-npm run seed:csv     # regenerate data/*.csv from lib/seed.ts
-python calculations/breeze_calcs.py   # prints the illustrative runtime example
+npm test               # Node unit tests: calculations, validation, migration, control, twin, privacy
+npm run test:py        # Python reference cases (calculations/)
+npm run build
+npm run test:e2e       # Playwright + axe; builds must exist (run npm run build first)
+npm run seed:csv       # regenerate data/*.csv from lib/seed.ts
 ```
+
+`npm run test:e2e` starts `next start` on port 3217 (override with `E2E_PORT`). Locally it uses the installed Microsoft Edge; set `PW_CHANNEL=""` and run `npx playwright install chromium` to use Playwright's Chromium instead.
 
 ## Project layout
 
 ```
-app/                 Next.js routes (one per workspace section), global styles
-components/          Shell, workspace provider (persistence), record editor, views
-lib/                 Types, seed data, schema validation, calculations, exports
+app/                 Routes (one per page), global styles, error boundary
+components/          Shell, palette, provider (persistence), record editor, charts, Markdown renderer, views
+lib/                 Types, seed, schema + migration, calculations, control, twin, metrics, search, privacy, exports
 calculations/        Python equivalents of lib/calc.ts and their tests
-data/                Seed requirements and component-list CSVs
-docs/                Engineering process, sensors and control plan, diary template, access model
-tests/               Node test-runner tests
+tests/               Node unit tests and fixtures
+e2e/                 Playwright end-to-end, responsive and accessibility tests
+data/                Seed requirements and BOM CSVs
+docs/                Process, access model, sensors and control, diary template, test report, auth proposal
 ```
 
-Runtime dependencies: `next`, `react`, `react-dom` and `geist` (fonts). There is no database or backend.
+## Data and privacy
 
-## Data storage
-
-- Edits are saved automatically to **this browser's local storage on this device**. They do not sync between browsers, devices or people, and they are lost if site data is cleared.
-- **Data & access → Download backup (JSON)** exports everything. Restore imports a file only after schema validation and an explicit confirmation.
-- If stored data is unreadable, the app loads a fresh workspace, keeps the damaged copy under a separate key, and offers it as a download. If storage is unavailable (for example, blocked by browser settings), a banner warns that edits will not survive the session.
+- Edits are saved automatically to **this browser's local storage on this device** (key `breeze-lab:workspace:v2`). Nothing is sent to a server, and there are no analytics or cookies. No shared cloud storage is enabled.
+- v1 workspaces are migrated on load. The v1 copy is left in place.
+- Unreadable data is kept under a separate key and offered as a download while a fresh workspace loads.
+- **Data & privacy → Download public-safe copy** redacts official requirement details, competition notes, diary evidence and gate evidence. Review any export before sharing.
 
 ## Access model
 
 | Asset | Who can access it |
 |---|---|
 | Source code and seed data | **Public**. Anyone can read the GitHub repository |
-| Deployed app (Vercel) | Serves only code and public seed data. See deployment protection below |
-| Your workspace edits | Only this browser profile on this device. Never sent to a server |
+| Production deployment | Public URL, serving only code and public seed data |
+| Preview deployments | Vercel Authentication (team members only) |
+| Workspace edits | This browser profile on this device only |
 | Exported files | Whoever you give them to |
 
-Rules for this public repository:
+Never commit the official brief, NDA, entry agreement, application records, credentials or access keys. `.gitignore` excludes `.env*`, `private/` and `confidential/`. Read the entry agreement before publishing competition-specific design work: the public rules say competition work is handed over to ThermaLabs. See [docs/access-model.md](docs/access-model.md) and the proposal for authenticated, shared storage in [docs/architecture-proposal-auth.md](docs/architecture-proposal-auth.md) (not implemented; needs authorisation).
 
-- Never commit the official brief, NDA, entry agreement, application records, credentials or access keys. `.gitignore` excludes `.env*`, `private/` and `confidential/`. Keep confidential material outside the repository, or in a private repository.
-- Confidential targets can be entered in the app, because they stay in browser storage. Treat exported JSON as confidential once it contains them.
-- The public rules state that work made for the competition is handed over to ThermaLabs under the entry agreement, and that designs can be shared with other teams. Read the agreement before publishing further design work here.
+## Workflow, deployment and rollback
 
-### Deployment protection
-
-The app has no server-side data, so the deployed URL alone exposes nothing confidential. **Before any confidential data is hosted** (for example, if a server-side store is added later):
-
-1. Move the code to a **private** GitHub repository.
-2. In Vercel → Project → Settings → Deployment Protection, enable **Vercel Authentication** for all deployments, including production. Plan limits apply. Password Protection or Trusted IPs are alternatives on eligible plans.
-3. Check that an unauthenticated request receives the Vercel login page.
-
-See [docs/access-model.md](docs/access-model.md).
-
-## Deployment (Vercel)
-
-The Vercel project is `breeze-engineering-lab`, linked to this GitHub repository. Every push to `main` deploys production. Framework preset: Next.js. No environment variables are needed.
-
-Manual alternative: `npx vercel` (preview), then `npx vercel --prod`.
+- Work happens on feature branches with a pull request. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs typecheck, unit, Python, build, a seed-CSV drift check, then Playwright e2e and axe.
+- Vercel builds a **preview deployment** for each pushed branch. Production deploys only when `main` changes. Pull requests are merged by a person after review, never automatically.
+- **Rollback:** in Vercel → Deployments, promote the previous production deployment ("Instant Rollback"), or `git revert` the merge commit on `main` and push. Browser data is unaffected by a rollback. Schema v2 data cannot be read by the v1 app, so v1 users keep their untouched `v1` key, and a v2 user should export a JSON backup before rolling back.
 
 ## Organizer references
 
 - https://thermalabs.io/challenge/
-- https://thermalabs.io/challenge/rules/ (rules revision noted when checked: Rev E, 22 Oct 2026)
+- https://thermalabs.io/challenge/rules/ (Rev E, 22 Oct 2026, when checked)
 
-Public information was last checked on 2026-12-06. Organizer dates and rules can change. Recheck them and edit the milestones in the app.
+Public information was last checked on 2026-12-06. Organizer dates and rules can change.
 
 ## Status of results
 
-All calculations are first-order estimates. A simple thermal model cannot establish physiological safety or comfort. The illustrative runtime example (100 Wh, 0.8 usable, 0.9 efficiency, 30 W active, 2 W idle, 0.6 duty → ≈ 3.83 h) demonstrates the method only.
+All calculations are first-order estimates; the digital twin and control simulator are uncalibrated models. None establishes physiological safety or comfort. The illustrative runtime example (100 Wh, 0.8 usable, 0.9 efficiency, 30 W active, 2 W idle, 0.6 duty → ≈ 3.83 h) shows the method only. Test results are in [docs/test-report.md](docs/test-report.md).

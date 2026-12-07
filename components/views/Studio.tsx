@@ -27,7 +27,7 @@ const SENSORS: { label: string; pos: [number, number, number] }[] = [
   { label: "Skin temp (chest)", pos: [0.15, 0.2, 0.4] },
   { label: "Skin temp (back)", pos: [-0.12, -0.1, -0.4] },
   { label: "Battery temp", pos: [0.12, -0.45, -0.48] },
-  { label: "Ambient / RH", pos: [0.32, 0.45, 0.25] },
+  { label: "Ambient / RH", pos: [0.36, 0.5, 0.3] },
 ];
 
 function webglAvailable(): boolean {
@@ -178,7 +178,7 @@ export function Studio() {
         labelHost.innerHTML = "";
         for (const t of labelTargets) {
           const d = document.createElement("div");
-          d.className = "studio-label";
+          d.className = t.layer === "sensors" ? "studio-label studio-label-below" : "studio-label";
           d.textContent = t.label;
           d.setAttribute("aria-hidden", "true");
           labelHost.appendChild(d);
@@ -303,7 +303,7 @@ export function Studio() {
             </div>
           )}
           {mode === "2d" && <Fallback2D layers={layers} labels={labels} note={error ? `3D view unavailable (${error}).` : force2d ? "" : "WebGL is not available in this browser."} />}
-          <div className="legend" style={{ marginTop: "0.6rem" }}>
+          <div className="chart-legend" style={{ marginTop: "0.6rem" }}>
             <span><span className="swatch" style={{ background: "var(--series-1)" }} /> Coolant path</span>
             <span><span className="swatch" style={{ background: "var(--series-2)" }} /> Wiring</span>
             <span><span className="swatch" style={{ background: "var(--series-3)" }} /> Sensors</span>

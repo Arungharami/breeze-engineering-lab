@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from "react";
 
-export interface Series { name: string; points: { x: number; y: number | null }[] }
+export interface Series { name: string; points: { x: number; y: number | null }[]; /** Dashed stroke, e.g. a reference line that other series may overlap. */ dash?: boolean }
 
 const SLOTS = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
 const W = 640;
@@ -123,7 +123,7 @@ export function LineChart({
                 {markerLabel && <text className="label" x={geo.sx(markerX) + 4} y={M.top + 10}>{markerLabel}</text>}
               </g>
             )}
-            {shown.map((s, i) => <path key={s.name} className="series" d={path(s.points)} stroke={SLOTS[i]} />)}
+            {shown.map((s, i) => <path key={s.name} className="series" d={path(s.points)} stroke={SLOTS[i]} strokeDasharray={s.dash ? "7 5" : undefined} />)}
             {ends.map((e) => <text key={e.name} className="label" x={W - M.right + 6} y={e.y + 4}>{e.name}</text>)}
             {hx !== null && (
               <g>
@@ -148,7 +148,7 @@ export function LineChart({
       )}
       {shown.length > 1 && (
         <div className="chart-legend" aria-hidden={table}>
-          {shown.map((s, i) => <span key={s.name}><span className="swatch" style={{ background: SLOTS[i] }} />{s.name}</span>)}
+          {shown.map((s, i) => <span key={s.name}><span className="swatch" style={s.dash ? { background: `repeating-linear-gradient(90deg, ${SLOTS[i]} 0 5px, transparent 5px 8px)` } : { background: SLOTS[i] }} />{s.name}{s.dash ? " (dashed)" : ""}</span>)}
         </div>
       )}
       {note && <p className="muted small" style={{ marginTop: "0.3rem" }}>{note}</p>}
