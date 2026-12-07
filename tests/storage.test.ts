@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadWorkspace, saveWorkspace, parseWorkspaceText, serializeWorkspace, STORAGE_KEY, CORRUPT_KEY, type KV } from "../lib/storage.ts";
+import { loadWorkspace, saveWorkspace, parseWorkspaceText, serializeWorkspace, STORAGE_KEY, CORRUPT_KEY, LEGACY_KEYS, type KV } from "../lib/storage.ts";
 import { createSeedWorkspace } from "../lib/seed.ts";
 import { validateWorkspace } from "../lib/schema.ts";
 import { requirementsCsv, componentsCsv, reportMarkdown, diaryMarkdown } from "../lib/exports.ts";
@@ -59,6 +59,8 @@ test("import validation rejects bad files with useful errors", () => {
     ["[]", /workspace object/],
     [{ ...ws, schemaVersion: 99 }, /schemaVersion/],
     [{ ...ws, requirements: [{ ...createSeedWorkspace().requirements[0], kind: "bogus" }] }, /requirements\[0\]\.kind/],
+    [{ ...ws, risks: [{ ...createSeedWorkspace().risks[0], severity: 11 }] }, /severity must be a whole number/],
+    [{ ...ws, tests: [{ ...createSeedWorkspace().tests[0], requirementIds: "DEL-01" }] }, /requirementIds must be a list/],
     [{ ...ws, components: [{ ...createSeedWorkspace().components[0], unitPrice: "12" }] }, /unitPrice/],
     [{ ...ws, diary: [createSeedWorkspace().diary[0], createSeedWorkspace().diary[0]] }, /duplicated/],
     [{ ...ws, decision: { scores: { a: { b: 9 } }, selectedConceptId: "", rationale: "" } }, /0 to 5/],
@@ -96,9 +98,53 @@ test("report and diary come from workspace data", () => {
   const ws = createSeedWorkspace();
   ws.submission.designSummary = "UNIQUE-SUMMARY-123";
   const md = reportMarkdown(ws);
-  for (const h of ["Design summary", "Requirements", "Concept decision", "Calculations", "Component list", "Construction plan", "Open limitations", "Design diary"]) assert.match(md, new RegExp(h));
+  for (const h of ["Design summary", "Requirements", "Concept comparison and decision", "Mathematical models", "Bill of materials", "Assembly strategy", "Limitations", "Design diary"]) assert.match(md, new RegExp(h));
   assert.match(md, /UNIQUE-SUMMARY-123/);
   assert.match(md, /3\.83 h/);
+  for (const h of ["Executive summary", "Literature review", "System architecture", "Safety analysis", "Verification evidence", "References"]) assert.match(md, new RegExp(h));
   assert.match(diaryMarkdown(ws), /SAMPLE ENTRY/);
   assert.doesNotMatch(diaryMarkdown(ws, false), /SAMPLE ENTRY/);
+});
+
+test("v1 workspace migrates to v2 without losing records", () => {
+  const v1 = JSON.parse(V1_SAMPLE);
+  const s = memory();
+  s.setItem(LEGACY_KEYS[0], JSON.stringify(v1));
+  const r = loadWorkspace(s);
+  assert.equal(r.status.kind, "migrated");
+  const w = r.workspace;
+  assert.equal(w.schemaVersion, 2);
+  assert.equal(w.requirements.find((x) => x.reqId === "MY-01")?.evidenceLevel, "bench-tested"); // measured → bench-tested
+  assert.equal(w.tasks.find((t) => t.id === "t1")?.stage, "completed");
+  assert.equal(w.tasks.find((t) => t.id === "t2")?.stage, "design");
+  assert.equal(w.components[0].priceStatus, "listed");
+  assert.ok(w.concepts.some((c) => c.id === "c-tec"));
+  assert.equal(w.diary[0].title, "My entry");
+  assert.ok(s.data.get(STORAGE_KEY)); // saved under the new key
+  assert.equal(s.data.get(LEGACY_KEYS[0]), JSON.stringify(v1)); // legacy copy untouched
+  assert.ok(parseWorkspaceText(V1_SAMPLE).ok); // imports of v1 backups also migrate
+});
+
+const V1_SAMPLE = JSON.stringify({
+  schemaVersion: 1,
+  meta: { projectName: "P", owner: "O", stage: "S", stageNote: "", createdAt: "2026-12-06T00:00:00.000Z", updatedAt: "2026-12-06T00:00:00.000Z" },
+  milestones: [{ id: "m1", title: "M", date: "2027-01-11", status: "upcoming", source: "", note: "" }],
+  tasks: [{ id: "t1", title: "A", deliverable: "design", status: "done", due: "", note: "" }, { id: "t2", title: "B", deliverable: "general", status: "in-progress", due: "", note: "" }],
+  questions: [],
+  requirements: [{ id: "r1", reqId: "MY-01", requirement: "R", kind: "assumption", target: "", units: "", conditions: "", source: "", verificationMethod: "", plannedCheck: "", evidenceLevel: "measured", evidenceRef: "", status: "draft", notes: "" }],
+  concepts: [{ id: "c-air", name: "Air", principle: "", heatPath: "", ambientLimits: "", electricalDemand: "", estimatedMass: "", duration: "", maintenance: "", evidence: "", uncertainties: "" }],
+  criteria: [{ id: "k1", name: "K", weight: 1, note: "" }],
+  decision: { scores: { "c-air": { k1: 3 } }, selectedConceptId: "c-air", rationale: "why" },
+  powerComponents: [{ id: "p1", name: "Fan", activeW: 2, idleW: 0, measuredAt: "load", source: "", notes: "" }],
+  power: { inputMode: "table", batteryWh: 50, usableFraction: 0.8, efficiency: 0.9, dutyFraction: 0.5, manualActiveW: null, manualIdleW: null, manualMeasuredAt: "load", batterySource: "" },
+  thermal: {
+    storage: { material: "", massKg: null, latentHeatKJkg: null, specificHeatKJkgK: null, sensibleDeltaK: null, usableFraction: null, heatLoadW: null, source: "" },
+    liquid: { fluid: "", flowLmin: 1, densityKgM3: null, specificHeatJkgK: null, deltaTK: null, source: "" },
+    rejection: { extractedW: null, electricalW: null, source: "" },
+  },
+  subsystems: [],
+  states: [{ id: "s1", state: "OFF", behaviour: "", entry: "", exit: "", faultDetection: "", response: "", notes: "" }],
+  components: [{ id: "b1", subsystem: "S", part: "P", manufacturer: "", mpn: "", quantity: 1, unitPrice: 3, currency: "USD", unitMassG: null, unitPowerW: null, supplierUrl: "", sourceDate: "", assumptions: "" }],
+  diary: [{ id: "d1", date: "2026-12-06", title: "My entry", question: "", inputs: "", alternatives: "", decision: "", result: "", nextAction: "", sample: false }],
+  submission: { designSummary: "D", limitations: "L", construction: [] },
 });

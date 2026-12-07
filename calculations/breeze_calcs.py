@@ -91,6 +91,7 @@ class Load:
     active_w: float
     idle_w: float
     measured_at: MeasuredAt = "load"
+    duty_fraction: Optional[float] = None  # None = use the global duty
 
 
 def sum_loads(loads: Sequence[Load], efficiency: float) -> tuple[float, float]:
@@ -99,6 +100,42 @@ def sum_loads(loads: Sequence[Load], efficiency: float) -> tuple[float, float]:
     active = sum(to_load_side(_non_negative(l.name, l.active_w), l.measured_at, eff) for l in loads)
     idle = sum(to_load_side(_non_negative(l.name, l.idle_w), l.measured_at, eff) for l in loads)
     return active, idle
+
+
+def average_load_w(loads: Sequence[Load], efficiency: float, global_duty: float) -> float:
+    """Load-side average power, each component weighted by its own duty (or the global duty)."""
+    eff = _fraction("Conversion efficiency", efficiency, allow_zero=False)
+    total = 0.0
+    for l in loads:
+        d = _fraction(f"{l.name} duty", l.duty_fraction if l.duty_fraction is not None else global_duty)
+        a = to_load_side(_non_negative(l.name, l.active_w), l.measured_at, eff)
+        i = to_load_side(_non_negative(l.name, l.idle_w), l.measured_at, eff)
+        total += a * d + i * (1 - d)
+    return total
+
+
+@dataclass(frozen=True)
+class Battery:
+    capacity_ah: float
+    mass_kg: Optional[float]
+    average_current_a: float
+
+
+def battery_details(battery_wh: float, voltage_v: float, average_load_w: float, efficiency: float,
+                    specific_energy_wh_per_kg: Optional[float] = None) -> Battery:
+    """Ah = Wh / V; mass = Wh / specific energy; battery current = load-side W / efficiency / V."""
+    wh = _positive("Battery capacity", battery_wh)
+    v = _finite("Battery voltage", voltage_v)
+    if not 1 <= v <= 60:
+        raise InputError("Battery voltage must be between 1 and 60 V.")
+    eff = _fraction("Conversion efficiency", efficiency, allow_zero=False)
+    mass = None
+    if specific_energy_wh_per_kg is not None:
+        se = _finite("Specific energy", specific_energy_wh_per_kg)
+        if not 10 <= se <= 500:
+            raise InputError("Specific energy must be between 10 and 500 Wh/kg.")
+        mass = wh / se
+    return Battery(wh / v, mass, _non_negative("Average load", average_load_w) / eff / v)
 
 
 # ------------------------------------------------------------------- thermal
@@ -153,6 +190,87 @@ def heat_rejection(extracted_w: float, electrical_w: float) -> tuple[float, floa
     q = _non_negative("Heat extracted", extracted_w)
     p = _positive("Electrical input", electrical_w)
     return q + p, q / p
+
+
+def convection_w(h_w_per_m2_k: float, area_m2: float, surface_c: float, fluid_c: float) -> float:
+    """Newton's law of cooling, Q = h*A*(T_surface - T_fluid) [W]; positive = heat leaves the surface."""
+    return _positive("h", h_w_per_m2_k) * _positive("Area", area_m2) * (_finite("Ts", surface_c) - _finite("Tf", fluid_c))
+
+
+def conduction_series_w(area_m2: float, hot_c: float, cold_c: float,
+                        layers: Sequence[tuple[float, float]]) -> tuple[float, float]:
+    """Plane-wall layers given as (thickness_mm, k_W_per_m_K). Returns (total R [K/W], Q [W])."""
+    a = _positive("Area", area_m2)
+    if not layers:
+        raise InputError("Add at least one layer.")
+    r = sum(_positive("Thickness", t) / 1000 / (_positive("k", k) * a) for t, k in layers)
+    return r, (_finite("Hot", hot_c) - _finite("Cold", cold_c)) / r
+
+
+def magnus_hpa(t_c: float, a: float = 6.1094, b: float = 17.625, c: float = 243.04) -> float:
+    """Saturation vapour pressure over water, Magnus form [hPa]. Verify coefficients against the cited paper."""
+    return a * math.exp(b * t_c / (t_c + c))
+
+
+def evaporation(rate_g_per_h: float, latent_kj_per_kg: float, surface_c: float, ambient_c: float,
+                rh_pct: float) -> tuple[float, float, float]:
+    """Returns (Q [W], vapour pressure difference [hPa], dew point [C])."""
+    rate = _non_negative("Evaporation rate", rate_g_per_h)
+    hfg = _finite("Latent heat", latent_kj_per_kg)
+    if not 1000 <= hfg <= 3000:
+        raise InputError("Latent heat of vaporisation must be between 1000 and 3000 kJ/kg.")
+    rh = _finite("Relative humidity", rh_pct)
+    if not 0 < rh <= 100:
+        raise InputError("Relative humidity must be greater than 0 and at most 100 %.")
+    es_s = magnus_hpa(_finite("Surface", surface_c))
+    e_a = rh / 100 * magnus_hpa(_finite("Ambient", ambient_c))
+    g = math.log(e_a / 6.1094)
+    return rate * hfg / 3600, es_s - e_a, 243.04 * g / (17.625 - g)
+
+
+@dataclass(frozen=True)
+class Tec:
+    cooling_w: float
+    electrical_w: float
+    hot_side_w: float
+    cop: float
+    voltage_v: float
+
+
+def thermoelectric(seebeck_v_per_k: float, resistance_ohm: float, conductance_w_per_k: float, current_a: float,
+                   cold_c: float, hot_c: float, modules: int = 1) -> Tec:
+    """Lumped TEC model: Qc = a*I*Tc - I^2*R/2 - K*dT; P = a*I*dT + I^2*R; Qh = Qc + P (Tc in K)."""
+    a = _positive("Seebeck", seebeck_v_per_k)
+    r = _positive("Resistance", resistance_ohm)
+    k = _positive("Conductance", conductance_w_per_k)
+    i = _non_negative("Current", current_a)
+    n = _positive("Modules", modules)
+    dt = _finite("Hot", hot_c) - _finite("Cold", cold_c)
+    qc = a * i * (cold_c + 273.15) - 0.5 * i * i * r - k * dt
+    p = a * i * dt + i * i * r
+    if not p > 0:
+        raise InputError("Electrical input must be greater than 0.")
+    return Tec(qc * n, p * n, (qc + p) * n, qc / p, a * dt + i * r)
+
+
+def cooling_demand_w(metabolic_w: float, external_work_w: float, h_w_per_m2_k: float, area_m2: float, skin_c: float,
+                     ambient_c: float, radiant_w: float = 0.0, evaporative_loss_w: float = 0.0) -> float:
+    """Simplified steady balance (not a physiological model): (M - W) + h*A*(Ta - Ts) + radiant - evaporative."""
+    m = _non_negative("Metabolic", metabolic_w)
+    w = _non_negative("Work", external_work_w)
+    if w > m:
+        raise InputError("External work cannot exceed metabolic heat production.")
+    return m - w + _non_negative("h", h_w_per_m2_k) * _non_negative("Area", area_m2) * (ambient_c - skin_c) + radiant_w - evaporative_loss_w
+
+
+def rpn(severity: Optional[int], occurrence: Optional[int], detection: Optional[int]) -> Optional[int]:
+    """FMEA risk priority number S*O*D (each 1-10); None if any rating is missing."""
+    if None in (severity, occurrence, detection):
+        return None
+    for v in (severity, occurrence, detection):
+        if not (isinstance(v, int) and 1 <= v <= 10):
+            raise InputError("Ratings must be whole numbers from 1 to 10.")
+    return severity * occurrence * detection
 
 
 # -------------------------------------------------------------------- CLI

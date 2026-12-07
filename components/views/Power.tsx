@@ -2,11 +2,12 @@
 
 import { useWorkspace } from "../WorkspaceProvider";
 import { PageHeader, Section, NumberField, SelectField, TextField, Errors, Result, Badge } from "../ui";
+import { LineChart } from "../LineChart";
 import { RecordTable, type FieldDef } from "../RecordTable";
-import { isIllustrativeExample, powerBudget, runtime, RUNTIME_EXAMPLE, toLoadSide } from "@/lib/calc";
+import { batteryDetails, isIllustrativeExample, linspace, powerBudget, runtime, RUNTIME_EXAMPLE, sweep, toLoadSide } from "@/lib/calc";
 import { fmt } from "@/lib/exports";
 import { newId, removeById, upsert } from "@/lib/ids";
-import type { PowerComponent, PowerSettings } from "@/lib/types";
+import { POWER_CATEGORY, type PowerComponent, type PowerSettings } from "@/lib/types";
 
 const MEASURED = [
   { value: "load", label: "Load side (after converter)" },
@@ -15,8 +16,10 @@ const MEASURED = [
 
 const fields: FieldDef<PowerComponent>[] = [
   { key: "name", label: "Component", column: true, required: true },
+  { key: "category", label: "Category", type: "select", column: true, options: POWER_CATEGORY.map((c) => ({ value: c, label: c.replace("-", " ") })) },
   { key: "activeW", label: "Active power", unit: "W", type: "number", column: true, min: 0 },
   { key: "idleW", label: "Idle power", unit: "W", type: "number", column: true, min: 0 },
+  { key: "dutyFraction", label: "Own duty fraction", unit: "0–1", type: "number", column: true, min: 0, max: 1, help: "Leave blank to use the global duty fraction. Set e.g. 1 for an always-on controller." },
   { key: "measuredAt", label: "Measured at", type: "select", options: MEASURED, column: true, render: (c) => (c.measuredAt === "battery" ? "Battery side" : "Load side"), help: "Where the value applies. Battery-side values already include converter loss." },
   { key: "source", label: "Source", column: true, help: "Datasheet, measurement or estimate." },
   { key: "notes", label: "Notes", type: "textarea" },
@@ -26,7 +29,13 @@ export function Power() {
   const { ws, update } = useWorkspace();
   const p = ws.power;
   const set = (patch: Partial<PowerSettings>) => update((w) => ({ ...w, power: { ...w.power, ...patch } }));
-  const { loads, result, input } = powerBudget(p, ws.powerComponents);
+  const { loads, result, input, perComponentDuty } = powerBudget(p, ws.powerComponents);
+  const avgW = result.ok ? result.value.averageLoadW : null;
+  const peakW = input.activeLoadW;
+  const bat = batteryDetails({ batteryWh: p.batteryWh, voltageV: p.batteryVoltageV, specificEnergyWhKg: p.specificEnergyWhKg, averageLoadW: avgW, peakLoadW: peakW, efficiency: p.efficiency });
+  const runtimeAt = (patch: Partial<PowerSettings>) => { const r = powerBudget({ ...p, ...patch }, ws.powerComponents).result; return r.ok ? r.value.runtimeH : null; };
+  const capSweep = result.ok && p.batteryWh ? sweep(linspace(p.batteryWh * 0.25, p.batteryWh * 2, 15), (x) => runtimeAt({ batteryWh: x })) : [];
+  const dutySweep = result.ok && !perComponentDuty ? sweep(linspace(0.1, 1, 10), (x) => runtimeAt({ dutyFraction: x })) : [];
   const example = isIllustrativeExample(p);
   const exampleResult = runtime(RUNTIME_EXAMPLE);
   const eff = p.efficiency != null && p.efficiency > 0 && p.efficiency <= 1 ? p.efficiency : 1;
@@ -34,17 +43,17 @@ export function Power() {
 
   const chartRows = ws.powerComponents
     .filter((c) => c.activeW != null && c.idleW != null && c.activeW >= 0 && c.idleW >= 0)
-    .map((c) => ({
-      name: c.name,
-      w: duty == null ? 0 : toLoadSide(c.activeW!, c.measuredAt, eff) * duty + toLoadSide(c.idleW!, c.measuredAt, eff) * (1 - duty),
-    }));
+    .map((c) => {
+      const d = c.dutyFraction ?? duty;
+      return { name: c.name, w: d == null ? 0 : toLoadSide(c.activeW!, c.measuredAt, eff) * d + toLoadSide(c.idleW!, c.measuredAt, eff) * (1 - d) };
+    });
   const maxW = Math.max(0, ...chartRows.map((r) => r.w));
 
   return (
     <>
       <PageHeader
-        title="Electrical budget"
-        lead="Component power table and battery runtime estimate. Electrical power (W) here is separate from thermal cooling power."
+        title="Electrical lab"
+        lead="Component power table, battery sizing and runtime estimate with sensitivity. Electrical power (W) here is separate from thermal cooling power."
         actions={
           <>
             <button className="btn" onClick={() => set({ inputMode: "manual", batteryWh: 100, usableFraction: 0.8, efficiency: 0.9, dutyFraction: 0.6, manualActiveW: 30, manualIdleW: 2, manualMeasuredAt: "load", batterySource: "ILLUSTRATIVE EXAMPLE. Not a design value. Replace with sourced data." })}>
@@ -120,7 +129,7 @@ t  = E / P̄                           [h]`}
           <div className="notes">
             <ul>
               <li>Loads in the formula are <strong>load-side</strong> values. A battery-side value is converted with load-side = battery-side × efficiency, so the conversion loss is applied exactly once.</li>
-              <li>One duty fraction applies to every component. Constant power in each state.</li>
+              <li>{perComponentDuty ? "Components with their own duty fraction use it; the rest use the global duty. The formula line above shows the global-duty case; the result uses the per-component sum." : "One duty fraction applies to every component."} Constant power in each state.</li>
             </ul>
           </div>
           <h3>Limitations</h3>
@@ -134,6 +143,52 @@ t  = E / P̄                           [h]`}
         </Section>
       </div>
 
+      <div className="calc-layout">
+        <Section title="Battery sizing">
+          <div className="form-grid">
+            <NumberField label="Nominal pack voltage" unit="V" value={p.batteryVoltageV} min={1} max={60} onChange={(v) => set({ batteryVoltageV: v })} help="From the cell chemistry and series count on the datasheet." />
+            <NumberField label="Pack specific energy" unit="Wh/kg" value={p.specificEnergyWhKg} min={10} max={500} onChange={(v) => set({ specificEnergyWhKg: v })} help="Pack-level, including case and protection board. Leave blank if unknown." />
+          </div>
+          {bat.ok ? (
+            <div className="results">
+              <Result kind="electrical" label="Capacity" value={fmt(bat.value.capacityAh, 3)} unit="Ah" />
+              <Result kind="electrical" label="Pack mass" value={bat.value.massKg == null ? "—" : fmt(bat.value.massKg, 3)} unit="kg" />
+              <Result kind="electrical" label="Average battery current" value={bat.value.averageCurrentA == null ? "—" : fmt(bat.value.averageCurrentA, 3)} unit="A" />
+              <Result kind="electrical" label="Peak battery current" value={bat.value.peakCurrentA == null ? "—" : fmt(bat.value.peakCurrentA, 3)} unit="A" />
+              <Result kind="electrical" label="Average C-rate" value={bat.value.cRateAvg == null ? "—" : fmt(bat.value.cRateAvg, 3)} unit="C" />
+            </div>
+          ) : <Errors errors={bat.errors} />}
+          {bat.ok && bat.value.averageCurrentA == null && <p className="muted small">Currents need a valid runtime result and efficiency.</p>}
+          {bat.ok && bat.warnings.map((w) => <p key={w} className="field-error">{w}</p>)}
+          <div className="formula">{`Ah = Wh / V
+m  = Wh / e_spec
+I  = P_load / η / V        (battery side; η applied once)
+C  = I_avg / Ah`}</div>
+          <p className="muted small">Peak current uses the summed active load with every component active at once, which is the worst case.</p>
+        </Section>
+        <Section title="Protection and safety notes">
+          <TextField label="Protection design notes" multiline value={p.protectionNotes} onChange={(v) => set({ protectionNotes: v })} help="Fuse rating, BMS cut-offs, connector ratings, thermal cut-out. Cite datasheets. Hardware protection must work without the controller." />
+          <div className="notes">
+            <ul>
+              <li>Size fuses and wiring from the peak current with margin from the component datasheets.</li>
+              <li>Use a battery pack with an independent protection circuit (over-current, over-/under-voltage, over-temperature).</li>
+              <li>No figure on this page is a safety certification or a claim of standards compliance.</li>
+            </ul>
+          </div>
+        </Section>
+      </div>
+
+      <Section title="Sensitivity" aside={<span className="muted small">One input varied at a time; the others stay as entered</span>}>
+        {!result.ok ? <p className="muted">Complete the runtime inputs to see sensitivity charts.</p> : (
+          <div className="grid-2">
+            <LineChart title="Runtime vs battery capacity" series={[{ name: "Runtime", points: capSweep }]} xLabel="Battery capacity" xUnit="Wh" yLabel="Runtime" yUnit="h" markerX={p.batteryWh ?? undefined} markerLabel="current" />
+            {dutySweep.length ? (
+              <LineChart title="Runtime vs active duty fraction" series={[{ name: "Runtime", points: dutySweep }]} xLabel="Duty fraction" yLabel="Runtime" yUnit="h" markerX={p.dutyFraction ?? undefined} markerLabel="current" />
+            ) : <p className="muted">Duty sensitivity is hidden while components use their own duty fractions.</p>}
+          </div>
+        )}
+      </Section>
+
       <Section title="Component power table">
         <RecordTable
           caption="Component power table"
@@ -141,7 +196,7 @@ t  = E / P̄                           [h]`}
           fields={fields}
           itemName="load"
           rowTitle={(c) => c.name}
-          createRow={(): PowerComponent => ({ id: newId("p"), name: "", activeW: null, idleW: null, measuredAt: "load", source: "", notes: "" })}
+          createRow={(): PowerComponent => ({ id: newId("p"), name: "", category: "other", dutyFraction: null, activeW: null, idleW: null, measuredAt: "load", source: "", notes: "" })}
           onSave={(c) => update((w) => ({ ...w, powerComponents: upsert(w.powerComponents, c) }))}
           onDelete={(id) => update((w) => ({ ...w, powerComponents: removeById(w.powerComponents, id) }))}
         />
