@@ -5,6 +5,9 @@ import { simulate } from "../lib/twin.ts";
 import { metrics, blockedBy } from "../lib/metrics.ts";
 import { buildIndex, searchItems } from "../lib/search.ts";
 import { safeHref } from "../lib/safe-url.ts";
+import { redactForPublic, REDACTED } from "../lib/privacy.ts";
+import { weightedScore } from "../lib/concepts.ts";
+import { reportMarkdown } from "../lib/exports.ts";
 import { createSeedWorkspace } from "../lib/seed.ts";
 import type { TwinScenario } from "../lib/types.ts";
 
@@ -116,4 +119,41 @@ test("safeHref blocks non-http schemes", () => {
   assert.equal(safeHref("data:text/html,x"), undefined);
   assert.equal(safeHref("not a url"), undefined);
   assert.equal(safeHref("https://example.com/a"), "https://example.com/a");
+});
+
+test("public-safe export redacts official requirement details and keeps assumptions", () => {
+  const ws = createSeedWorkspace("2026-12-07T00:00:00.000Z");
+  const off = ws.requirements.find((r) => r.kind === "official")!;
+  const asm = ws.requirements.find((r) => r.kind !== "official")!;
+  const withSecret = {
+    ...ws,
+    requirements: ws.requirements.map((r) => (r.id === off.id ? { ...r, target: "42", units: "W", conditions: "secret conditions" } : r)),
+    diary: ws.diary.map((d, i) => (i === 0 ? { ...d, evidence: "photo of brief page" } : d)),
+  };
+  const red = redactForPublic(withSecret);
+  const r = red.requirements.find((x) => x.id === off.id)!;
+  assert.equal(r.target, REDACTED);
+  assert.equal(r.units, REDACTED);
+  assert.equal(r.conditions, REDACTED);
+  assert.deepEqual(red.requirements.find((x) => x.id === asm.id), withSecret.requirements.find((x) => x.id === asm.id));
+  assert.equal(red.diary[0].evidence, REDACTED);
+  assert.ok(!JSON.stringify(red).includes("secret conditions"));
+  // Pending targets stay readable: they carry no confidential value.
+  const pending = redactForPublic(ws).requirements.find((x) => x.id === off.id)!;
+  assert.equal(pending.target, off.target);
+});
+
+test("weighted concept score ignores unscored and zero-weight criteria", () => {
+  const ws = createSeedWorkspace("2026-12-07T00:00:00.000Z");
+  const [a, b] = ws.criteria;
+  const w = {
+    ...ws,
+    criteria: ws.criteria.map((c) => (c.id === b.id ? { ...c, weight: 1 } : c.id === a.id ? { ...c, weight: 3 } : { ...c, weight: 0 })),
+    decision: { ...ws.decision, scores: { "c-tec": { [a.id]: 4, [b.id]: 2 } } },
+  };
+  const s = weightedScore(w, "c-tec");
+  assert.equal(s.scored, 2);
+  assert.ok(Math.abs((s.score ?? 0) - (4 * 3 + 2 * 1) / 4) < 1e-12);
+  assert.equal(weightedScore(w, "c-air").score, null);
+  assert.match(reportMarkdown(w), /Weighted score/);
 });

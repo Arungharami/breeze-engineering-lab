@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadWorkspace, saveWorkspace, parseWorkspaceText, serializeWorkspace, STORAGE_KEY, CORRUPT_KEY, LEGACY_KEYS, type KV } from "../lib/storage.ts";
@@ -125,26 +126,4 @@ test("v1 workspace migrates to v2 without losing records", () => {
   assert.ok(parseWorkspaceText(V1_SAMPLE).ok); // imports of v1 backups also migrate
 });
 
-const V1_SAMPLE = JSON.stringify({
-  schemaVersion: 1,
-  meta: { projectName: "P", owner: "O", stage: "S", stageNote: "", createdAt: "2026-12-06T00:00:00.000Z", updatedAt: "2026-12-06T00:00:00.000Z" },
-  milestones: [{ id: "m1", title: "M", date: "2027-01-11", status: "upcoming", source: "", note: "" }],
-  tasks: [{ id: "t1", title: "A", deliverable: "design", status: "done", due: "", note: "" }, { id: "t2", title: "B", deliverable: "general", status: "in-progress", due: "", note: "" }],
-  questions: [],
-  requirements: [{ id: "r1", reqId: "MY-01", requirement: "R", kind: "assumption", target: "", units: "", conditions: "", source: "", verificationMethod: "", plannedCheck: "", evidenceLevel: "measured", evidenceRef: "", status: "draft", notes: "" }],
-  concepts: [{ id: "c-air", name: "Air", principle: "", heatPath: "", ambientLimits: "", electricalDemand: "", estimatedMass: "", duration: "", maintenance: "", evidence: "", uncertainties: "" }],
-  criteria: [{ id: "k1", name: "K", weight: 1, note: "" }],
-  decision: { scores: { "c-air": { k1: 3 } }, selectedConceptId: "c-air", rationale: "why" },
-  powerComponents: [{ id: "p1", name: "Fan", activeW: 2, idleW: 0, measuredAt: "load", source: "", notes: "" }],
-  power: { inputMode: "table", batteryWh: 50, usableFraction: 0.8, efficiency: 0.9, dutyFraction: 0.5, manualActiveW: null, manualIdleW: null, manualMeasuredAt: "load", batterySource: "" },
-  thermal: {
-    storage: { material: "", massKg: null, latentHeatKJkg: null, specificHeatKJkgK: null, sensibleDeltaK: null, usableFraction: null, heatLoadW: null, source: "" },
-    liquid: { fluid: "", flowLmin: 1, densityKgM3: null, specificHeatJkgK: null, deltaTK: null, source: "" },
-    rejection: { extractedW: null, electricalW: null, source: "" },
-  },
-  subsystems: [],
-  states: [{ id: "s1", state: "OFF", behaviour: "", entry: "", exit: "", faultDetection: "", response: "", notes: "" }],
-  components: [{ id: "b1", subsystem: "S", part: "P", manufacturer: "", mpn: "", quantity: 1, unitPrice: 3, currency: "USD", unitMassG: null, unitPowerW: null, supplierUrl: "", sourceDate: "", assumptions: "" }],
-  diary: [{ id: "d1", date: "2026-12-06", title: "My entry", question: "", inputs: "", alternatives: "", decision: "", result: "", nextAction: "", sample: false }],
-  submission: { designSummary: "D", limitations: "L", construction: [] },
-});
+const V1_SAMPLE = readFileSync(new URL("./fixtures/v1-workspace.json", import.meta.url), "utf8");

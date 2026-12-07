@@ -5,6 +5,7 @@ import {
   componentTotals, heatRejection, liquidTransport, powerBudget, storageDuration, progress, rpn, convection, conductionSeries, evaporation,
   thermoelectric, coolingDemand, type CalcResult,
 } from "./calc.ts";
+import { weightedScore } from "./concepts.ts";
 import { DELIVERABLES, type ComponentItem, type LibraryPart, type Requirement, type Risk, type Workspace } from "./types.ts";
 
 export const REQUIREMENT_COLUMNS: CsvColumn<Requirement>[] = [
@@ -140,7 +141,7 @@ function mdTable(headers: string[], rows: (string | number)[][]): string {
 
 const calcLine = <T,>(r: CalcResult<T>, f: (v: T) => string) => (r.ok ? f(r.value) : "Not calculated: " + r.errors.join(" "));
 
-export function reportMarkdown(ws: Workspace): string {
+export function reportMarkdown(ws: Workspace, opts: { includeSamples?: boolean } = {}): string {
   const o: string[] = [];
   const selected = ws.concepts.find((c) => c.id === ws.decision.selectedConceptId);
   const t = ws.thermal;
@@ -160,7 +161,11 @@ export function reportMarkdown(ws: Workspace): string {
   o.push("");
 
   o.push("## 5. Concept comparison and decision", "");
-  o.push(mdTable(["Concept", "Principle", "Heat path", "Ambient limits"], ws.concepts.map((c) => [c.name, c.principle, c.heatPath, c.ambientLimits])), "");
+  o.push(mdTable(["Concept", "Principle", "Heat path", "Ambient limits", "Weighted score", "Criteria scored"], ws.concepts.map((c) => {
+    const s = weightedScore(ws, c.id);
+    return [c.name, c.principle, c.heatPath, c.ambientLimits, fmt(s.score), `${s.scored}/${ws.criteria.filter((k) => k.weight > 0).length}`];
+  })), "");
+  o.push(`Weighted score = Σ(score × weight) / Σ(weight). Criteria weights: ${ws.criteria.map((k) => `${k.name} ${k.weight}`).join(", ")}.`, "");
   o.push(`Selected concept: ${selected ? selected.name : "_Not selected._"}`, "", `Rationale: ${blank(ws.decision.rationale)}`, "");
 
   o.push("## 6. System architecture", "");
@@ -207,6 +212,6 @@ export function reportMarkdown(ws: Workspace): string {
   }
   o.push("", "## 13. References", "");
   ws.research.forEach((r, i) => o.push(`${i + 1}. ${r.authors || "Unknown"}. ${r.title}. ${r.published}. ${r.doiOrUrl}`));
-  o.push("", "## Appendix A. Design diary", "", diaryMarkdown(ws).split("\n").slice(3).join("\n"));
+  o.push("", "## Appendix A. Design diary", "", diaryMarkdown(ws, opts.includeSamples ?? true).split("\n").slice(3).join("\n"));
   return o.join("\n");
 }

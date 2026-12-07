@@ -195,7 +195,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 
 /* ---------- Tables */
 .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 th, td { text-align: left; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { background: var(--head); font-weight: 600; color: var(--ink-2); font-size: 0.78rem; white-space: nowrap; }
@@ -278,7 +278,7 @@ tfoot td { font-weight: 600; background: var(--card-2); }
 .task-list .grow { flex: 1; min-width: 0; }
 .checklist label { display: flex; gap: 0.6rem; align-items: flex-start; cursor: pointer; }
 .checklist input[type="checkbox"] { width: 1.1rem; height: 1.1rem; margin-top: 0.15rem; accent-color: var(--accent); }
-.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; }
+.kanban { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; }
 .kanban-col { background: var(--card-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem; min-height: 8rem; }
 .kanban-col h2 { font-size: 0.86rem; display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
 .kanban-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }

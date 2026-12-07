@@ -5,6 +5,7 @@ import { useWorkspace } from "../WorkspaceProvider";
 import { PageHeader, Section } from "../ui";
 import { parseWorkspaceText, serializeWorkspace } from "@/lib/storage";
 import { downloadText, stamp } from "@/lib/download";
+import { CONFIDENTIAL_FIELDS, redactForPublic } from "@/lib/privacy";
 import type { Workspace } from "@/lib/types";
 
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
@@ -46,7 +47,7 @@ export function Data() {
 
   return (
     <>
-      <PageHeader title="Data and access" lead="Where your work is stored, how to back it up, and who can see what." />
+      <PageHeader title="Data and privacy" lead="Where your work is stored, how to back it up, what is confidential, and who can see what." />
 
       <Section title="Where your data is stored">
         <div className="notes">
@@ -113,6 +114,15 @@ export function Data() {
 
       <div style={{ height: "1.1rem" }} />
 
+      <Section title="Public and confidential data">
+        <div className="notes">
+          <p>Some fields may hold confidential competition content once the brief arrives. A <strong>public-safe copy</strong> replaces them with a redaction marker so you can share a backup or attach it to a public issue.</p>
+          <ul>{CONFIDENTIAL_FIELDS.map((f) => <li key={f}>{f}</li>)}</ul>
+          <p>Redaction is a safety net, not a guarantee: review any export before sharing, because free-text fields elsewhere could still mention confidential details.</p>
+        </div>
+        <button className="btn" onClick={() => downloadText(`breeze-workspace-public-safe-${stamp()}.json`, serializeWorkspace(redactForPublic(ws)), "application/json")}>Download public-safe copy (JSON)</button>
+      </Section>
+
       <Section title="Reset">
         <p className="notes">Replaces everything with the starting workspace. Download a backup first.</p>
         <button className="btn btn-danger" onClick={() => {
@@ -124,7 +134,7 @@ export function Data() {
         <div className="notes">
           <ul>
             <li><strong>Source code</strong> is in a <em>public</em> GitHub repository. Anyone can read it. Never commit the official brief, NDA or entry agreement, credentials, access keys or application records.</li>
-            <li><strong>The deployed app</strong> serves only code and the public starting data. Your edits never leave this browser, so the URL alone does not expose them.</li>
+            <li><strong>The deployed app</strong> serves only code and the public starting data. Your edits never leave this browser, so the URL alone does not expose them. No analytics, cookies or shared cloud storage are used.</li>
             <li><strong>Exported files</strong> (JSON, CSV, Markdown, PDF) are ordinary files. You control who receives them.</li>
             <li><strong>Before hosting confidential content</strong> (for example, a future server-side store holding brief targets), turn on authenticated Vercel Deployment Protection and use a private repository. Details are in the README.</li>
           </ul>

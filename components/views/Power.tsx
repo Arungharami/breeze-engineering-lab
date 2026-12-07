@@ -117,7 +117,7 @@ export function Power() {
             <Errors errors={result.errors} />
           )}
           <h3>Formulas</h3>
-          <div className="formula">
+          <div className="formula" tabIndex={0} role="region" aria-label="Formula">
             {`E  = C × u × η                     [Wh]
    = ${fmt(input.batteryWh)} × ${fmt(input.usableFraction)} × ${fmt(input.efficiency)}
 P̄  = Pa × d + Pi × (1 − d)           [W]
@@ -160,7 +160,7 @@ t  = E / P̄                           [h]`}
           ) : <Errors errors={bat.errors} />}
           {bat.ok && bat.value.averageCurrentA == null && <p className="muted small">Currents need a valid runtime result and efficiency.</p>}
           {bat.ok && bat.warnings.map((w) => <p key={w} className="field-error">{w}</p>)}
-          <div className="formula">{`Ah = Wh / V
+          <div className="formula" tabIndex={0} role="region" aria-label="Formula">{`Ah = Wh / V
 m  = Wh / e_spec
 I  = P_load / η / V        (battery side; η applied once)
 C  = I_avg / Ah`}</div>
@@ -220,7 +220,7 @@ C  = I_avg / Ah`}</div>
 
       <Section title="Worked example (illustrative, not design data)">
         <p className="notes">Inputs: 100 Wh capacity, 80% usable fraction, 90% efficiency, 30 W active load, 2 W idle load, 60% active duty. All loads are load side.</p>
-        <div className="formula">
+        <div className="formula" tabIndex={0} role="region" aria-label="Formula">
           {exampleResult.ok
             ? `Delivered energy = 100 × 0.8 × 0.9 = ${fmt(exampleResult.value.deliveredWh)} Wh
 Average load     = 30 × 0.6 + 2 × 0.4 = ${fmt(exampleResult.value.averageLoadW)} W

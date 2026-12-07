@@ -4,7 +4,8 @@ import { useWorkspace } from "../WorkspaceProvider";
 import { PageHeader, Section, Badge } from "../ui";
 import { RecordTable, type FieldDef } from "../RecordTable";
 import { newId, removeById, upsert } from "@/lib/ids";
-import type { OperatingState, Subsystem } from "@/lib/types";
+import Link from "next/link";
+import { CONTROL_STATES, type OperatingState, type Subsystem } from "@/lib/types";
 
 const subFields: FieldDef<Subsystem>[] = [
   { key: "name", label: "Subsystem", column: true, required: true },
@@ -21,7 +22,7 @@ const subFields: FieldDef<Subsystem>[] = [
 ];
 
 const stateFields: FieldDef<OperatingState>[] = [
-  { key: "state", label: "State", type: "select", column: true, options: ["OFF", "MANUAL", "AUTO", "FAULT"].map((s) => ({ value: s, label: s })), render: (s) => <Badge tone={s.state === "FAULT" ? "warn" : s.state === "OFF" ? "muted" : "teal"}>{s.state}</Badge> },
+  { key: "state", label: "State", type: "select", column: true, options: CONTROL_STATES.map((s) => ({ value: s, label: s.replace("_", " ") })), render: (s) => <Badge tone={s.state === "EMERGENCY_SHUTDOWN" ? "danger" : s.state === "FAULT" ? "warn" : s.state === "OFF" ? "muted" : "info"}>{s.state.replace("_", " ")}</Badge> },
   { key: "behaviour", label: "Behaviour", type: "textarea", column: true },
   { key: "entry", label: "Entered when", type: "textarea", column: true },
   { key: "exit", label: "Transitions out", type: "textarea", column: true },
@@ -118,7 +119,7 @@ export function Architecture() {
           onDelete={(id) => update((w) => ({ ...w, subsystems: removeById(w.subsystems, id) }))}
         />
       </Section>
-      <Section title="Operating states" aside={<span className="muted small">OFF → MANUAL ⇄ AUTO; any active state → FAULT</span>}>
+      <Section title="Operating states" aside={<span className="muted small">OFF → MANUAL ⇄ AUTO ⇄ ECO; any active state → FAULT; E-stop or battery over-temperature → EMERGENCY SHUTDOWN. <Link href="/control">Try the simulator</Link></span>}>
         <RecordTable
           caption="Operating states"
           rows={ws.states}

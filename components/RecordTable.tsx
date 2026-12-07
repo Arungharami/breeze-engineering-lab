@@ -19,6 +19,10 @@ export interface FieldDef<T> {
   max?: number;
   /** Shown in the dialog but never written back. */
   readOnly?: boolean;
+  /** Table column only; not shown in the edit dialog. */
+  columnOnly?: boolean;
+  /** Number fields: whole numbers only. */
+  integer?: boolean;
 }
 
 type Draft = Record<string, string | boolean>;
@@ -39,7 +43,7 @@ function fromDraft<T>(base: T, draft: Draft, fields: FieldDef<T>[]): { row: T; e
   const errors: Record<string, string> = {};
   for (const f of fields) {
     const v = draft[f.key];
-    if (f.readOnly) continue;
+    if (f.readOnly || f.columnOnly) continue;
     if (f.type === "checkbox") {
       out[f.key] = Boolean(v);
       continue;
@@ -58,6 +62,7 @@ function fromDraft<T>(base: T, draft: Draft, fields: FieldDef<T>[]): { row: T; e
       } else {
         const n = Number(s);
         if (!Number.isFinite(n)) errors[f.key] = "Enter a finite number or leave blank.";
+        else if (f.integer && !Number.isInteger(n)) errors[f.key] = "Enter a whole number.";
         else if (f.min !== undefined && n < f.min) errors[f.key] = `Must be at least ${f.min}.`;
         else if (f.max !== undefined && n > f.max) errors[f.key] = `Must be at most ${f.max}.`;
         out[f.key] = n;
@@ -186,6 +191,7 @@ function display(v: unknown): ReactNode {
 
 function EditDialog<T>({ title, row, fields, onCancel, onSubmit }: { title: string; row: T; fields: FieldDef<T>[]; onCancel: () => void; onSubmit: (row: T) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  fields = fields.filter((f) => !f.columnOnly);
   const [draft, setDraft] = useState<Draft>(() => toDraft(row, fields));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const base = useId();
@@ -245,7 +251,7 @@ function EditDialog<T>({ title, row, fields, onCancel, onSubmit }: { title: stri
                   <input
                     {...common}
                     type={f.type === "number" ? "number" : f.type === "date" ? "date" : f.type === "time" ? "time" : f.type === "url" ? "url" : "text"}
-                    step={f.type === "number" ? "any" : undefined}
+                    step={f.type === "number" ? (f.integer ? "1" : "any") : undefined}
                     inputMode={f.type === "number" ? "decimal" : undefined}
                     value={String(val)}
                     onChange={(e) => set(e.target.value)}
