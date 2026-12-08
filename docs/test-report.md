@@ -4,6 +4,30 @@ Results of commands actually run. A check is listed as passed only if it ran and
 
 Environment: Windows 11, Node.js 26.4, Python 3, Microsoft Edge (Playwright channel `msedge`). Date: 2026-12-07.
 
+## 1.0.0 (branch `feature/final-industrial-design`), 2026-12-07
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `npm run typecheck` | Passed (exit 0) |
+| Unit tests | `npm test` | 51 tests, 51 passed, 0 failed (adds readiness, model-consistency and render-asset validation) |
+| Python tests | `npm run test:py` | 12 tests, OK |
+| Build | `npm run build` | Passed; 29 static routes |
+| Seed CSVs | `npm run seed:csv` | No content change (line endings only on Windows) |
+| Render assets | `npm run render:assets` | 14 images at 3840×2160 (13 views plus a transparent R01), WebP at 1920/1280/640 px, GLB 5.8 MB. Engine: three.js r187 WebGL |
+| End-to-end and accessibility | `npm run test:e2e` | 131 tests, 131 passed |
+
+### End-to-end breakdown (1.0.0)
+
+| Suite | Project | Passed |
+|---|---|---|
+| Navigation: 25 routes load with a heading, no console or CSP errors, no horizontal overflow; 404; security headers | desktop | 27 / 27 |
+| Accessibility: axe WCAG 2.0/2.1/2.2 A and AA on 25 routes, light and dark | desktop | 50 / 50 |
+| Workflows (existing, updated for `/mission` and the new studio) | desktop | 20 / 20 |
+| Product pages: landing, specification sheet, gallery images, alt text and GLB, anatomy, submission refusal with sample and empty diary, studio hotspots, isolation, exploded view and screenshot (real WebGL), WebGL-unavailable fallback, print of specification and presentation | desktop | 8 / 8 |
+| Responsive: mobile menu; no overflow on 25 routes | mobile (Pixel 7) | 26 / 26 |
+
+Screenshots were reviewed by eye at 1440×900 (desktop), 820×1180 (tablet) and 390×844 (mobile), light and dark. Render images were reviewed by eye at 1280 px.
+
 ## Baseline: v1 (commit 8ca9f56)
 
 Run in a separate worktree of 8ca9f56 before the upgrade was committed.

@@ -1,0 +1,1019 @@
+{
+  "generatedAt": "2026-12-08T02:31:06.474Z",
+  "engine": "three.js r187 WebGLRenderer, real-time rasterisation. Not V-Ray, not Cycles, not path-traced.",
+  "three": "187",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "modelRevision": "C1",
+  "note": "Conceptual visualisations of an illustrative parametric model. Not photographs, not a manufactured or tested prototype, not measured or simulated thermal data.",
+  "glb": {
+    "path": "/models/breeze-concept-c1.glb",
+    "bytes": 5790592,
+    "sha256": "c96460669728d7992e121fb8ecfa1e349cff0db2aacb85ba86ed0b0fdb3042fa"
+  },
+  "entries": [
+    {
+      "id": "R01",
+      "slug": "hero-three-quarter-front",
+      "title": "Hero three-quarter front view",
+      "category": "hero",
+      "produced": true,
+      "alt": "Conceptual BREEZE cooling vest in graphite ripstop with side mesh panels, a front zipper, a three-button control panel on the left chest and a small ice-blue wordmark, seen from the front at three-quarter angle.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/hero/R01-hero-three-quarter-front-1920.webp",
+          "bytes": 57708,
+          "sha256": "9d9512d72aa1901d177908ae1d9cb381ebaf3c6e3bb09043a479133d8fb0bd20",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/hero/R01-hero-three-quarter-front-1280.webp",
+          "bytes": 26656,
+          "sha256": "f69311adf172e4dbf72b3c04e8dad2d3d30cfb3a4b851e9c7e12069332cf9a27",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/hero/R01-hero-three-quarter-front-640.webp",
+          "bytes": 8578,
+          "sha256": "9d9b1dbf557593149ba055d04e282401f4ac66ae71329911a51435a828e46f4f",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "bf508fa60d4e3b7b857027b4fc9fedccd24c065d5b6595a26488cb9ca1b94f96",
+        "bytes": 3177767,
+        "location": "renders-master/R01-hero-three-quarter-front.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "perspective",
+        "focalMm": 85,
+        "position": [
+          1.433156420013739,
+          0.3858498053883144,
+          2.3150988323298862
+        ],
+        "target": [
+          0,
+          0.01,
+          0
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:31:02.084Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R01-T",
+      "slug": "hero-three-quarter-front-transparent",
+      "title": "Hero three-quarter front view (transparent background)",
+      "category": "hero",
+      "produced": true,
+      "alt": "Conceptual BREEZE cooling vest in graphite ripstop with side mesh panels, a front zipper, a three-button control panel on the left chest and a small ice-blue wordmark, seen from the front at three-quarter angle.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/hero/R01-hero-three-quarter-front-transparent-1920.webp",
+          "bytes": 64676,
+          "sha256": "164825e12d6b254b48b9feb448ce782ab00076275e9fbcf967388757e31aa2eb",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/hero/R01-hero-three-quarter-front-transparent-1280.webp",
+          "bytes": 29634,
+          "sha256": "17c111985dd271c6df2c8630194bbced8b2c2a72cf65705ca700b2978851a581",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/hero/R01-hero-three-quarter-front-transparent-640.webp",
+          "bytes": 10468,
+          "sha256": "d1f9255a054f57714456664f4d3217956cd8c83bfd37656a7dd5a0fcd6edc8ba",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "aa680d6c9c36822b8da60d43f24ac2c75cea478c0baa7c6cab6a9d0bb3b53fc5",
+        "bytes": 3136848,
+        "location": "renders-master/R01-hero-three-quarter-front-transparent.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "perspective",
+        "focalMm": 85,
+        "position": [
+          1.433156420013739,
+          0.3858498053883144,
+          2.3150988323298862
+        ],
+        "target": [
+          0,
+          0.01,
+          0
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:31:02.946Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R02",
+      "slug": "rear-three-quarter",
+      "title": "Rear three-quarter view",
+      "category": "hero",
+      "produced": true,
+      "alt": "Back of the conceptual vest at three-quarter angle, showing two removable cooling cartridges on the upper back, the battery under a rubberised cover on the lower back and the controller enclosure.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/hero/R02-rear-three-quarter-1920.webp",
+          "bytes": 57770,
+          "sha256": "36b9daf4ab1ef5148e5cd46a19c5214331b46b5738b76f01400277e71b2682c0",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/hero/R02-rear-three-quarter-1280.webp",
+          "bytes": 28264,
+          "sha256": "1a0906a15e89330b519f8d2c0ea31c71928ad31c0a87f833dcfa33e55c2758ee",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/hero/R02-rear-three-quarter-640.webp",
+          "bytes": 8898,
+          "sha256": "2dd9b16b48e8cf0b4a719eff87aa999e955e2fab14731ddfb96cc9af2135b334",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "15a5b8e710b21be2cc151d2fc74243742ad5fafed023b7ab4a2f613768948e23",
+        "bytes": 2834382,
+        "location": "renders-master/R02-rear-three-quarter.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "perspective",
+        "focalMm": 85,
+        "position": [
+          -1.512122016737819,
+          0.4398900412328201,
+          -2.254436461318203
+        ],
+        "target": [
+          0,
+          0.01,
+          0
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:31:03.830Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R03",
+      "slug": "orthographic-front",
+      "title": "Orthographic front view",
+      "category": "orthographic",
+      "produced": true,
+      "alt": "Orthographic front view of the conceptual vest.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/orthographic/R03-orthographic-front-1920.webp",
+          "bytes": 27180,
+          "sha256": "feb50d712a84f435b2966880c89cb996cc0ad2eab6d3314d1a05fad75f2b36d4",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/orthographic/R03-orthographic-front-1280.webp",
+          "bytes": 13758,
+          "sha256": "b335dcdea8a6d0d50290dd26d402d08d308691b9416ac5d569ce5435690ae92d",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/orthographic/R03-orthographic-front-640.webp",
+          "bytes": 5212,
+          "sha256": "0f5a3273adb6f4eff947a4db1fe62e28d6fd0b72fd2818a534fcc0e85bae69e1",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "800f2e59cadc487db18ddcd4b86ccc07203bfe610a348b1b81079aceff42f2b3",
+        "bytes": 1931310,
+        "location": "renders-master/R03-orthographic-front.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "orthographic",
+        "height": 0.92,
+        "position": [
+          0,
+          0.01,
+          3
+        ],
+        "target": [
+          0,
+          0.01,
+          0
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:30:13.357Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R04",
+      "slug": "orthographic-rear",
+      "title": "Orthographic rear view",
+      "category": "orthographic",
+      "produced": true,
+      "alt": "Orthographic rear view of the conceptual vest with cartridges, battery cover and controller.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/orthographic/R04-orthographic-rear-1920.webp",
+          "bytes": 20764,
+          "sha256": "c466f314cacb5702b9b6b5b165f3ebd212c06c3e61258db4cf6803e7cdb594e7",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/orthographic/R04-orthographic-rear-1280.webp",
+          "bytes": 10808,
+          "sha256": "951594bbb42afd2bcba09dd3039c581cc861c77ef1c52cc740d81d3214e6d7c2",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/orthographic/R04-orthographic-rear-640.webp",
+          "bytes": 4510,
+          "sha256": "9859e034d55e214fad95b817e33cbe349e464a00f537de610cb2b079498cd74f",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "b78bdf2625a46cb2c2c6b9c3dfbabce046bc56301837f96566cbbce76ddb4d27",
+        "bytes": 1593133,
+        "location": "renders-master/R04-orthographic-rear.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "orthographic",
+        "height": 0.92,
+        "position": [
+          0,
+          0.01,
+          -3
+        ],
+        "target": [
+          0,
+          0.01,
+          0
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:30:14.002Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R05",
+      "slug": "orthographic-left",
+      "title": "Orthographic left-side view",
+      "category": "orthographic",
+      "produced": true,
+      "alt": "Orthographic view from the wearer's left side, showing the armhole, the side mesh panel and the depth of the back modules.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/orthographic/R05-orthographic-left-1920.webp",
+          "bytes": 54138,
+          "sha256": "367a7e068f93640d84ec327db743ae32b9547760cc47bd4d94b9b087f58e7a69",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/orthographic/R05-orthographic-left-1280.webp",
+          "bytes": 26758,
+          "sha256": "928ba4782a397a67f2f20c75bca4a7b26805a38388546472ad1309030b2d5a1c",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/orthographic/R05-orthographic-left-640.webp",
+          "bytes": 7884,
+          "sha256": "17b681407ed8053e6fbc6ff5f96a983afba529765168895c18f6eb118b240911",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "5847392f0a4896f067cd5f3064ff4a1675b777b1b9cd85c2cc0dc1019b075acd",
+        "bytes": 1434220,
+        "location": "renders-master/R05-orthographic-left.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "orthographic",
+        "height": 0.92,
+        "position": [
+          3,
+          0.01,
+          0
+        ],
+        "target": [
+          0,
+          0.01,
+          0
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:30:14.721Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R06",
+      "slug": "orthographic-right",
+      "title": "Orthographic right-side view",
+      "category": "orthographic",
+      "produced": true,
+      "alt": "Orthographic view from the wearer's right side.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/orthographic/R06-orthographic-right-1920.webp",
+          "bytes": 56016,
+          "sha256": "57da9a28ae3ecefb91a623dc41609ff751005497fdd65f48b2692581c9789dc7",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/orthographic/R06-orthographic-right-1280.webp",
+          "bytes": 27118,
+          "sha256": "aab32293e3c96e98528a87838ac2dfa85b0a6dff7534439296dc635ba271e1c9",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/orthographic/R06-orthographic-right-640.webp",
+          "bytes": 7904,
+          "sha256": "f67e49bed585e6db671e7824dfbbdd260ed136749d1a0cbdd19d2fea7c5d8bad",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "f3a66aa4e5a67a70b99950673d5fedca766fc6f499d565d281675dd6090efe2d",
+        "bytes": 1334625,
+        "location": "renders-master/R06-orthographic-right.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "orthographic",
+        "height": 0.92,
+        "position": [
+          -3,
+          0.01,
+          0
+        ],
+        "target": [
+          0,
+          0.01,
+          0
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:30:15.443Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R07",
+      "slug": "exploded-assembly",
+      "title": "Exploded assembly view",
+      "category": "exploded",
+      "produced": true,
+      "alt": "Exploded view from the rear-left: cartridges, battery, protective cover, controller and connectors pulled back from the garment, with the thermal interface zones moved forward.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/exploded/R07-exploded-assembly-1920.webp",
+          "bytes": 51264,
+          "sha256": "783c9791b5142a07ac727faa7708f899477ef8ccfb73a4d2a5e2bb7f8df7664c",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/exploded/R07-exploded-assembly-1280.webp",
+          "bytes": 25152,
+          "sha256": "21cd9f48680e1dafb484c93feb04bb193cf641baa06ed54545c254faf767dcc1",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/exploded/R07-exploded-assembly-640.webp",
+          "bytes": 8860,
+          "sha256": "c352403f765a1d31e4298f0ecc64917c9fc5746867dff95269c7acd064fabe41",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "06de33a4e42dc4c4e24aacf4571e2cdd60389ab50ef60dbd58c967f72b267205",
+        "bytes": 1410982,
+        "location": "renders-master/R07-exploded-assembly.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "perspective",
+        "focalMm": 70,
+        "position": [
+          -2.823915545815949,
+          0.6567245455385929,
+          -1.5761389092926228
+        ],
+        "target": [
+          0,
+          0,
+          -0.08
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:31:04.863Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R08",
+      "slug": "sectional-cutaway",
+      "title": "Sectional cutaway view",
+      "category": "exploded",
+      "produced": true,
+      "alt": "Cutaway with the wearer's left half removed, showing the outer shell, the inner liner, the thermal interface zones inside the liner and the modules on the back in section.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/exploded/R08-sectional-cutaway-1920.webp",
+          "bytes": 24580,
+          "sha256": "c569b7ca7cb95c30ec60d516c30b8038685d99e99a367db65e03af01eb8d0248",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/exploded/R08-sectional-cutaway-1280.webp",
+          "bytes": 13478,
+          "sha256": "003f774cef93071331ed3efba25cb121a5972ce74fb9b4630f62989a42709360",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/exploded/R08-sectional-cutaway-640.webp",
+          "bytes": 5182,
+          "sha256": "09ca485e4bbdb980f118a120c48f7d484d6b3cb9b8d22c8d0da105760307000a",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "f6e4c3a73b6db5613926ec41ba3adcee51e5668703b81b2f38b7b5ec876cb669",
+        "bytes": 874097,
+        "location": "renders-master/R08-sectional-cutaway.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "perspective",
+        "focalMm": 70,
+        "position": [
+          2.5914274769012424,
+          0.6026575527677308,
+          1.3861123713657808
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:30:18.604Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R09",
+      "slug": "cooling-subsystem-detail",
+      "title": "Cooling subsystem detail",
+      "category": "details",
+      "produced": true,
+      "alt": "Close-up of the two cooling cartridges on the upper back with grip bands, ice-blue status strips, quick-disconnect connectors and pocket snaps.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/details/R09-cooling-subsystem-detail-1920.webp",
+          "bytes": 102282,
+          "sha256": "166dd6efd14e60de4d78df03970bde6778dbd582c19edb2ad46efc03421901a7",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/details/R09-cooling-subsystem-detail-1280.webp",
+          "bytes": 41884,
+          "sha256": "8dbdcebc8a265fb05480a05a74194e7ebbdb1b13378bd0944a962d8116137e66",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/details/R09-cooling-subsystem-detail-640.webp",
+          "bytes": 10952,
+          "sha256": "f6abaf3ee6c565a50d31ce1a7a97c8a3c4fad4a43891671a3379915fdc3d70d3",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "af93b41bc911014378aab792ba12d38a1c31ce67f3cadb97e5e10e57b09c6b63",
+        "bytes": 6690748,
+        "location": "renders-master/R09-cooling-subsystem-detail.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "perspective",
+        "focalMm": 100,
+        "position": [
+          0.32,
+          0.3,
+          -1.05
+        ],
+        "target": [
+          0,
+          0.11,
+          -0.12
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:30:19.714Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R10",
+      "slug": "battery-electronics-detail",
+      "title": "Battery and electronics detail",
+      "category": "details",
+      "produced": true,
+      "alt": "Close-up of the lower back: rubberised battery cover with ribs, the battery connector and the controller enclosure with a status light.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/details/R10-battery-electronics-detail-1920.webp",
+          "bytes": 85976,
+          "sha256": "e9ca5eff1520c9b7ad7aba5d2e09863d6ddbb903f340b6f966fa3336cd0dd824",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/details/R10-battery-electronics-detail-1280.webp",
+          "bytes": 35442,
+          "sha256": "2cc4d970749f21b5e73e25be26d0cceb2454caa8f68573b48e81f36f590de0d9",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/details/R10-battery-electronics-detail-640.webp",
+          "bytes": 7810,
+          "sha256": "e8a041f952cca0070cadde496ff56ff81cb79bcb26fa14d0a6cd31c227920f44",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "e98b004921644bb7704719ab85689ff38b21816a8036358238063ac684f1feb8",
+        "bytes": 6286625,
+        "location": "renders-master/R10-battery-electronics-detail.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "perspective",
+        "focalMm": 100,
+        "position": [
+          -0.42,
+          -0.02,
+          -0.98
+        ],
+        "target": [
+          0.04,
+          -0.19,
+          -0.12
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:30:20.938Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R11",
+      "slug": "textile-material-detail",
+      "title": "Textile and material detail",
+      "category": "details",
+      "produced": true,
+      "alt": "Macro view of the chest: ripstop weave, bound neckline, metal zipper teeth and puller, raised seams with stitching and the BREEZE wordmark.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/details/R11-textile-material-detail-1920.webp",
+          "bytes": 148862,
+          "sha256": "baf28f187446c5cf2a354265dcf8fe97886fab285f1b04d61ccccd20401d8d2f",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/details/R11-textile-material-detail-1280.webp",
+          "bytes": 81252,
+          "sha256": "c864f9ef14b556b60f3722769c5a7a597dafaeebda4d2f896ee2a2f7a57c0d07",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/details/R11-textile-material-detail-640.webp",
+          "bytes": 21256,
+          "sha256": "53761442f546e1fc4331c10086e6115ee69917b2b3cb294ac1598a11ac188d9a",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "6386d2051bcb4c5ad289aa1eb643fcf0ed02f89394ea8e3018f3eccff53ab59f",
+        "bytes": 8971974,
+        "location": "renders-master/R11-textile-material-detail.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "perspective",
+        "focalMm": 100,
+        "position": [
+          -0.13,
+          0.26,
+          0.72
+        ],
+        "target": [
+          -0.03,
+          0.17,
+          0.12
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:30:22.040Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R12",
+      "slug": "conceptual-thermal-visualisation",
+      "title": "Conceptual thermal visualisation",
+      "category": "details",
+      "produced": true,
+      "alt": "Schematic overlay on a ghosted vest: amber arrows show body heat entering the interface zones, blue markers show a possible distribution path to the cartridges, and red arrows show heat leaving the cartridges. Conceptual only, not a measured or simulated temperature field.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/details/R12-conceptual-thermal-visualisation-1920.webp",
+          "bytes": 39614,
+          "sha256": "2a1db0e1390d261eb6d7fa36fb4e516b84248eb0e9f3e05851c0fe2de4f9170a",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/details/R12-conceptual-thermal-visualisation-1280.webp",
+          "bytes": 23188,
+          "sha256": "07afb025dc76bbc5da7282cb0caa2072f4cbc92f1fa22aa21d2b649159528197",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/details/R12-conceptual-thermal-visualisation-640.webp",
+          "bytes": 9104,
+          "sha256": "f82399e70fe2a359172918d94ae181cc3668863ce38b8efb623ba62ece69fbf6",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "82f882980bfbd13069e2529e83453015588135bd2a372bc55e5493468e19708a",
+        "bytes": 1104901,
+        "location": "renders-master/R12-conceptual-thermal-visualisation.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "perspective",
+        "focalMm": 70,
+        "position": [
+          -1.926532683983729,
+          0.6836083717361618,
+          -2.3304830854641883
+        ],
+        "target": [
+          0,
+          0.02,
+          0
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:30:24.323Z",
+      "status": "conceptual"
+    },
+    {
+      "id": "R13",
+      "slug": "industrial-environment",
+      "title": "Industrial environment use case",
+      "category": "environments",
+      "produced": false,
+      "reason": "Not rendered. It needs a human figure and an environment scene, and no licensed or original assets for those exist in this project. No photograph or stock image is substituted.",
+      "alt": "",
+      "status": "conceptual"
+    },
+    {
+      "id": "R14",
+      "slug": "configuration-lineup",
+      "title": "Configuration lineup",
+      "category": "environments",
+      "produced": true,
+      "alt": "Three copies of the same conceptual model side by side: the complete assembly, the garment layers only, and the engineering assemblies only.",
+      "files": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "/renders/environments/R14-configuration-lineup-1920.webp",
+          "bytes": 48972,
+          "sha256": "79e6ccc281d6542ad6188ce4b82d484c3ee5189189d61bc2ce0ef2a8569664f6",
+          "format": "webp"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "/renders/environments/R14-configuration-lineup-1280.webp",
+          "bytes": 26330,
+          "sha256": "3d405cb491c6c641afef85bb92dffccb0bf5e6c4a41574f3ae807b0634dd9b12",
+          "format": "webp"
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "path": "/renders/environments/R14-configuration-lineup-640.webp",
+          "bytes": 9794,
+          "sha256": "320f1b89a2f6d340f512f6c38f40653343a684c71e0bce2fa0a6f14dff5129b7",
+          "format": "webp"
+        }
+      ],
+      "master": {
+        "width": 3840,
+        "height": 2160,
+        "format": "png",
+        "sha256": "11200429f77da13504c05648875d7cc8fe859715dbe85bec4bc4d7aec122c3e0",
+        "bytes": 1971387,
+        "location": "renders-master/R14-configuration-lineup.png (local only, not in the repository)"
+      },
+      "camera": {
+        "kind": "perspective",
+        "focalMm": 50,
+        "position": [
+          0.8670139439850177,
+          0.3468055775940071,
+          2.745544155952556
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ]
+      },
+      "engine": "three.js r187 WebGLRenderer (real-time rasterisation, PBR materials, PCF soft shadows)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 (0x00001F07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "modelRevision": "C1",
+      "materials": [
+        "Technical ripstop textile",
+        "Inner liner",
+        "Breathable spacer mesh",
+        "Thermal interface zone",
+        "Matte polymer enclosure",
+        "Brushed titanium finish",
+        "Rubberised protective surface",
+        "Ice-blue accent"
+      ],
+      "renderedAt": "2026-12-08T02:31:05.875Z",
+      "status": "conceptual"
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { ROUTES } from "./routes";
 
 test("mobile menu opens and navigates", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/mission");
   const menu = page.getByRole("button", { name: "Menu" });
   await expect(menu).toBeVisible();
   await menu.click();

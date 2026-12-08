@@ -5,12 +5,34 @@ import { useWorkspace } from "../WorkspaceProvider";
 import { PageHeader, Section, TextField, Badge, ProgressBar } from "../ui";
 import { RecordTable, type FieldDef } from "../RecordTable";
 import { STAGE_LABEL } from "./Board";
-import { DELIVERABLES, type ConstructionStep } from "@/lib/types";
+import { DELIVERABLES, type ConstructionStep, type DeliverableId } from "@/lib/types";
 import { newId, removeById, upsert } from "@/lib/ids";
-import { progress, componentTotals } from "@/lib/calc";
+import { progress } from "@/lib/calc";
+import { readiness, type Check } from "@/lib/readiness";
 import { reportMarkdown, requirementsCsv, componentsCsv, risksCsv, traceabilityCsv, diaryMarkdown } from "@/lib/exports";
 import { downloadText, stamp } from "@/lib/download";
 import { serializeWorkspace } from "@/lib/storage";
+
+const DELIVERABLE_LAYOUT: { id: DeliverableId; contents: [string, string][] }[] = [
+  { id: "design", contents: [["Executive summary", "#summary"], ["Requirements", "/requirements"], ["Selected concept and trade-off", "/concepts"], ["Product visualisation", "/gallery"], ["Engineering drawings", "/studio"], ["System architecture", "/architecture"], ["Operating principles and interfaces", "/anatomy"], ["Operating states", "/control"], ["Safety considerations", "/risk"], ["Limitations", "#limitations"]] },
+  { id: "calculations", contents: [["Thermal energy balance and models", "/thermal"], ["Electrical power budget and operating duration", "/power"], ["Sensitivity analysis", "/thermal"], ["Source references", "/research"], ["Assumptions and units", "/requirements"], ["Independent verification", "/verification"], ["Scenario model (simulated)", "/twin"]] },
+  { id: "components", contents: [["Bill of materials: IDs, manufacturer, part number, quantity, price, currency, supplier, datasheet, mass, procurement notes, verification date", "/components"], ["Component library with verified dates", "/library"]] },
+  { id: "construction", contents: [["Assembly drawings", "/studio"], ["Construction sequence, tools and parts", "#construction"], ["Mechanical and electrical interfaces", "/anatomy"], ["Inspection criteria and safety controls", "#construction"], ["Proposed verification procedures", "/verification"]] },
+  { id: "diary", contents: [["Dated engineering entries: research, alternatives, decisions, calculations, evidence, failed approaches, changes, open questions", "/diary"]] },
+];
+
+function CheckList({ checks }: { checks: Check[] }) {
+  return (
+    <ul className="task-list">
+      {checks.map((c) => (
+        <li key={c.label}>
+          <Badge tone={c.ok ? "good" : "warn"}>{c.ok ? "Pass" : "Missing"}</Badge>
+          <span className="grow">{c.href.startsWith("/submission#") ? <a href={c.href.replace("/submission", "")}>{c.label}</a> : <Link href={c.href}>{c.label}</Link>}{c.detail && <span className="muted small"> ({c.detail})</span>}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const stepFields: FieldDef<ConstructionStep>[] = [
   { key: "step", label: "Step", column: true, required: true },
@@ -23,25 +45,8 @@ const stepFields: FieldDef<ConstructionStep>[] = [
 export function Submission() {
   const { ws, update } = useWorkspace();
   const setSub = (patch: Partial<typeof ws.submission>) => update((w) => ({ ...w, submission: { ...w.submission, ...patch } }));
-  const samples = ws.diary.filter((d) => d.sample).length;
-  const demos = ws.scenarios.filter((s) => s.demo).length;
-  const bom = componentTotals(ws.components);
-  const unratedRisks = ws.risks.filter((r) => r.severity == null || r.occurrence == null || r.detection == null).length;
-  const pendingReqs = ws.requirements.filter((r) => r.status === "pending-brief").length;
-
-  const checks: { label: string; ok: boolean; href: string }[] = [
-    { label: "Executive summary written", ok: ws.submission.executiveSummary.trim().length > 0, href: "#summary" },
-    { label: "Design summary written", ok: ws.submission.designSummary.trim().length > 0, href: "#summary" },
-    { label: "Architecture selected with rationale", ok: !!ws.decision.selectedConceptId && ws.decision.rationale.trim().length > 0, href: "/concepts" },
-    { label: "No requirement still pending the brief", ok: pendingReqs === 0, href: "/requirements" },
-    { label: "Every BOM line priced", ok: ws.components.length > 0 && bom.missingPrice === 0, href: "/components" },
-    { label: "Every risk rated", ok: ws.risks.length > 0 && unratedRisks === 0, href: "/risk" },
-    { label: "Construction plan has steps", ok: ws.submission.construction.length > 0, href: "#construction" },
-    { label: "No sample diary entries", ok: samples === 0, href: "/diary" },
-    { label: "Demo twin scenarios removed or labelled", ok: demos === 0, href: "/twin" },
-    { label: "Limitations stated", ok: ws.submission.limitations.trim().length > 0, href: "#limitations" },
-  ];
-  const passed = checks.filter((c) => c.ok).length;
+  const r = readiness(ws);
+  const byId = Object.fromEntries(r.deliverables.map((d) => [d.id, d]));
 
   return (
     <>
@@ -55,17 +60,36 @@ export function Submission() {
         Exports are built from your browser data. Check them for confidential brief content before sending them anywhere public. The report never claims safety certification or standards compliance.
       </div>
 
-      <div className="grid-2">
-        <Section title="Readiness checklist" aside={<span className="muted small">{passed} of {checks.length} checks pass</span>}>
-          <ul className="task-list">
-            {checks.map((c) => (
-              <li key={c.label}>
-                <Badge tone={c.ok ? "good" : "warn"}>{c.ok ? "Done" : "To do"}</Badge>
-                <span className="grow">{c.href.startsWith("#") ? <a href={c.href}>{c.label}</a> : <Link href={c.href}>{c.label}</Link>}</span>
-              </li>
-            ))}
-          </ul>
-        </Section>
+      <div className={`banner ${r.ready ? "banner-info" : "banner-warn"}`} role="status">
+        <strong>{r.ready ? "All readiness checks pass." : `Not ready for submission: ${r.passed} of ${r.total} checks pass.`}</strong>{" "}
+        Checks are computed from the records. Sample diary entries, illustrative inputs, placeholder parts and an empty diary never count. Passing every check still needs your own review against the official brief.
+      </div>
+
+      <Section title="Permission and brief (gate G0)">
+        <CheckList checks={r.permission} />
+      </Section>
+
+      <div className="deliverable-grid">
+        {DELIVERABLE_LAYOUT.map((dl, i) => {
+          const d = byId[dl.id];
+          return (
+            <section key={dl.id} className="card deliverable-card" aria-labelledby={`dl-${dl.id}`}>
+              <div className="card-head">
+                <h2 id={`dl-${dl.id}`}><span className="sheet-no">{i + 1}</span> {d.title}</h2>
+                <Badge tone={d.ready ? "good" : "warn"}>{d.ready ? "Ready" : `Not ready · ${d.passed}/${d.checks.length}`}</Badge>
+              </div>
+              <h3>Contents and where they come from</h3>
+              <ul className="contents-list">
+                {dl.contents.map(([label, href]) => <li key={label}>{href.startsWith("#") ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</li>)}
+              </ul>
+              <h3>Readiness checks</h3>
+              <CheckList checks={d.checks} />
+            </section>
+          );
+        })}
+      </div>
+
+      <div>
         <Section title="Exports">
           <div className="btn-row">
             <button className="btn" onClick={() => downloadText(`breeze-report-${stamp()}.md`, reportMarkdown(ws), "text/markdown")}>Report (Markdown)</button>
@@ -81,7 +105,7 @@ export function Submission() {
         </Section>
       </div>
 
-      <Section title="Deliverables">
+      <Section title="Deliverable task progress">
         <div className="grid-2">
           {DELIVERABLES.map((d) => {
             const tasks = ws.tasks.filter((t) => t.deliverable === d.id);

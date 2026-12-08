@@ -15,7 +15,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       <div className="btn-row" style={{ marginTop: "0.75rem" }}>
         <button className="btn btn-primary" onClick={reset}>Try again</button>
         <Link className="btn" href="/data">Data &amp; privacy</Link>
-        <Link className="btn" href="/">Mission control</Link>
+        <Link className="btn" href="/mission">Mission control</Link>
       </div>
     </section>
   );

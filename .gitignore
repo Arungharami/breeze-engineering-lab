@@ -21,3 +21,6 @@ confidential/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Full-resolution render masters stay outside the repository
+renders-master/

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const KEY = "breeze-lab:workspace:v2";
 
 async function fresh(page: Page) {
-  await page.goto("/");
+  await page.goto("/mission");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.locator("main h1")).toHaveText("Mission control");
@@ -216,9 +216,10 @@ test.describe("workflows", () => {
 
   test("3D studio renders WebGL or the 2D fallback", async ({ page }) => {
     await page.goto("/studio");
-    await expect(page.getByText("Conceptual visualisation, not dimensionally validated.")).toBeVisible();
-    await expect(page.locator(".studio canvas, svg[aria-label^='2D schematic']").first()).toBeVisible();
+    await expect(page.getByText("Conceptual visualisation. Not CAD and not dimensionally validated.")).toBeVisible();
+    await expect(page.locator(".studio canvas, svg[aria-label^='Front elevation']").first()).toBeVisible();
     await page.getByRole("button", { name: "Use 2D" }).click();
-    await expect(page.locator("svg[aria-label^='2D schematic']")).toBeVisible();
+    await expect(page.locator(".drawing-grid svg[aria-label^='Front elevation']")).toBeVisible();
+    await expect(page.locator(".drawing-grid svg[aria-label^='Rear elevation']")).toBeVisible();
   });
 });
