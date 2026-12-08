@@ -1,6 +1,25 @@
 # Release notes
 
-## 1.0.0: Engineering Platform Release (branch `feature/final-industrial-design`, unreleased)
+## 1.1.0: Engineering Submission Readiness (branch `feature/final-engineering-submission`, unreleased)
+
+Preparation only. The permission gate is not met (no selection, agreement, brief or confirmed AI scope), so no architecture is selected and no competition-specific design work was done.
+
+### Added
+- Permission gate: checks for the permitted scope of AI assistance, IP and publication terms, and the submission method. Readiness now reports **blocked**, **in progress** or **ready**, lists blockers, and states that software (CI) readiness never counts toward engineering readiness. Seed workspace: blocked, 4 of 30 checks.
+- Research library: 22 references whose bibliographic metadata was checked against Crossref or the publisher page on 2026-12-07 (heat stress, thermoregulation, PCM, ventilation, liquid and thermoelectric garments, battery safety, IEC 62133-2). Content not yet read; findings left blank. New fields: methodology, parameters, experimental conditions. Five new research topics.
+- Models (TypeScript and Python): Darcy–Weisbach pressure drop and pump power for a liquid loop; one-at-a-time sensitivity; decision-weight sensitivity shown in the concept studio.
+- Verification: 10 hand-derived reference cases (`calculations/reference_cases.json`) run by both implementations; laminar pipe case checked with Hagen–Poiseuille.
+- `npm run export:submission`: builds the `BREEZE_Final_Submission/` structure (git-ignored) from a workspace backup, with manifest, hashes and DRAFT/BLOCKED stamps.
+- Docs: audit and blockers, calculation verification, benchmark method (matrix empty until datasheets are checked), submission package.
+
+### Fixed
+- Python `evaporation()` now takes the Magnus coefficients and applies the same temperature range checks as TypeScript.
+
+### Migration
+Schema 2 → 3. Stored workspaces migrate on load: the three new gate statuses start unconfirmed, research records gain blank fields, and verified references are added only where their id is not already present. User records are unchanged.
+
+
+## 1.0.0: Engineering Platform Release (merged in PR #3)
 
 The version describes software maturity. It does not mean the design is validated: the cooling mechanism is not selected and no prototype exists.
 

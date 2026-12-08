@@ -213,19 +213,25 @@ def magnus_hpa(t_c: float, a: float = 6.1094, b: float = 17.625, c: float = 243.
 
 
 def evaporation(rate_g_per_h: float, latent_kj_per_kg: float, surface_c: float, ambient_c: float,
-                rh_pct: float) -> tuple[float, float, float]:
-    """Returns (Q [W], vapour pressure difference [hPa], dew point [C])."""
+                rh_pct: float, a: float = 6.1094, b: float = 17.625, c: float = 243.04) -> tuple[float, float, float]:
+    """Returns (Q [W], vapour pressure difference [hPa], dew point [C]). Magnus coefficients a, b, c as in lib/calc.ts."""
     rate = _non_negative("Evaporation rate", rate_g_per_h)
     hfg = _finite("Latent heat", latent_kj_per_kg)
     if not 1000 <= hfg <= 3000:
         raise InputError("Latent heat of vaporisation must be between 1000 and 3000 kJ/kg.")
+    ts = _finite("Wet surface temperature", surface_c)
+    ta = _finite("Ambient temperature", ambient_c)
+    for name, t in (("Wet surface temperature", ts), ("Ambient temperature", ta)):
+        if not -40 <= t <= 60:
+            raise InputError(f"{name} must be between -40 and 60 C.")
     rh = _finite("Relative humidity", rh_pct)
     if not 0 < rh <= 100:
         raise InputError("Relative humidity must be greater than 0 and at most 100 %.")
-    es_s = magnus_hpa(_finite("Surface", surface_c))
-    e_a = rh / 100 * magnus_hpa(_finite("Ambient", ambient_c))
-    g = math.log(e_a / 6.1094)
-    return rate * hfg / 3600, es_s - e_a, 243.04 * g / (17.625 - g)
+    a, b, c = _positive("Magnus A", a), _positive("Magnus B", b), _positive("Magnus C", c)
+    es_s = magnus_hpa(ts, a, b, c)
+    e_a = rh / 100 * magnus_hpa(ta, a, b, c)
+    g = math.log(e_a / a)
+    return rate * hfg / 3600, es_s - e_a, c * g / (b - g)
 
 
 @dataclass(frozen=True)
@@ -261,6 +267,63 @@ def cooling_demand_w(metabolic_w: float, external_work_w: float, h_w_per_m2_k: f
     if w > m:
         raise InputError("External work cannot exceed metabolic heat production.")
     return m - w + _non_negative("h", h_w_per_m2_k) * _non_negative("Area", area_m2) * (ambient_c - skin_c) + radiant_w - evaporative_loss_w
+
+
+@dataclass(frozen=True)
+class PipeFlow:
+    velocity_m_s: float
+    reynolds: float
+    regime: str
+    friction_factor: float
+    pressure_drop_pa: float
+    hydraulic_w: float
+    pump_electrical_w: float
+
+
+def pipe_flow(flow_l_per_min: float, inner_diameter_mm: float, length_m: float, density_kg_per_m3: float,
+              viscosity_pa_s: float, pump_efficiency: float, minor_loss_k: Optional[float] = None) -> PipeFlow:
+    """Darcy-Weisbach pressure drop in a smooth round tube and the pump power to overcome it.
+
+    f = 64/Re (laminar, Re < 2300); f = 0.3164 Re^-0.25 (Blasius, Re >= 4000); transitional uses the larger.
+    dp = (f L/D + sum K) rho v^2 / 2 [Pa]; hydraulic W = dp * Q; electrical W = hydraulic / pump efficiency.
+    """
+    flow = _positive("Flow rate", flow_l_per_min)
+    d = _positive("Inner diameter", inner_diameter_mm) / 1000
+    length = _positive("Tube length", length_m)
+    rho = _positive("Density", density_kg_per_m3)
+    mu = _positive("Dynamic viscosity", viscosity_pa_s)
+    k = 0.0 if minor_loss_k is None else _non_negative("Minor loss coefficient", minor_loss_k)
+    eta = _fraction("Pump efficiency", pump_efficiency, allow_zero=False)
+    q = flow / 1000 / 60
+    v = q / (math.pi * d * d / 4)
+    re = rho * v * d / mu
+    lam, blasius = 64 / re, 0.3164 * re ** -0.25
+    if re < 2300:
+        f, regime = lam, "laminar"
+    elif re < 4000:
+        f, regime = max(lam, blasius), "transitional"
+    else:
+        f, regime = blasius, "turbulent"
+    dp = (f * length / d + k) * rho * v * v / 2
+    hyd = dp * q
+    return PipeFlow(v, re, regime, f, dp, hyd, hyd / eta)
+
+
+def oat_sensitivity(base: dict, keys: Sequence[str], f, fraction: float = 0.2) -> tuple[Optional[float], list[dict]]:
+    """One-at-a-time +/- fraction sensitivity, rows sorted by swing (largest first). Mirrors oatSensitivity."""
+    def safe(p):
+        try:
+            return f(p)
+        except InputError:
+            return None
+    rows = []
+    for key in keys:
+        low = safe({**base, key: base[key] * (1 - fraction)})
+        high = safe({**base, key: base[key] * (1 + fraction)})
+        rows.append({"key": key, "base": base[key], "low": low, "high": high,
+                     "swing": abs(high - low) if low is not None and high is not None else None})
+    rows.sort(key=lambda r: -1 if r["swing"] is None else r["swing"], reverse=True)
+    return safe(base), rows
 
 
 def rpn(severity: Optional[int], occurrence: Optional[int], detection: Optional[int]) -> Optional[int]:

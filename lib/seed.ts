@@ -4,6 +4,7 @@
 // values. No confidential brief content, no invented prices, specs or findings.
 
 import { SCHEMA_VERSION, type Workspace, type Risk, type TestPlan, type Task } from "./types.ts";
+import { VERIFIED_REFERENCES } from "./references.ts";
 
 export const PENDING = "Pending official brief";
 export const SIM_PLACEHOLDER = "SIMULATION PLACEHOLDER. Not a safety limit. Replace with cited limits from the brief or a standard.";
@@ -29,6 +30,9 @@ export function createSeedWorkspace(now = new Date().toISOString()): Workspace {
       agreementStatus: "not-received",
       ndaStatus: "not-received",
       briefStatus: "not-received",
+      aiScopeStatus: "not-confirmed",
+      ipTermsStatus: "not-reviewed",
+      submissionMethodStatus: "not-confirmed",
       eligibilityNotes: "Public rules: 18 or over, not from a sanctioned country; solo or team of up to 8. Record your own status here.",
       notes: "Update these statuses as they change. Record status only; never paste agreement or brief text into this public app's exports.",
     },
@@ -101,21 +105,22 @@ export function createSeedWorkspace(now = new Date().toISOString()): Workspace {
       {
         id: "res-alduchov", topic: "Evaporative cooling", title: "Improved Magnus Form Approximation of Saturation Vapor Pressure",
         authors: "Oleg A. Alduchov; Robert E. Eskridge", published: "1996-04 (Journal of Applied Meteorology 35(4), 601–609)",
-        doiOrUrl: "https://doi.org/10.1175/1520-0450(1996)035<0601:IMFAOS>2.0.CO;2", keyFindings: "", limitations: "",
+        doiOrUrl: "https://doi.org/10.1175/1520-0450(1996)035<0601:IMFAOS>2.0.CO;2", keyFindings: "", limitations: "", methodology: "", parameters: "", conditions: "",
         relevance: "Source for the saturation vapour pressure approximation used in the evaporation calculator. Confirm the coefficients against the paper before relying on them.",
         status: "to-review", metadataVerified: true, verifiedNote: "Bibliographic metadata confirmed via Crossref on 2026-12-07. Content not yet reviewed.",
       },
       {
         id: "res-rules", topic: "Competition sources", title: "BREEZE Engineering Challenge — Rules (public page)", authors: "ThermaLabs", published: "Rev E, 2026-10-22",
         doiOrUrl: "https://thermalabs.io/challenge/rules/", keyFindings: "Deliverables, dates, judging criteria and IP terms as summarised in the requirements and milestones.",
-        limitations: "Public plain-language rules. The entry agreement takes precedence.", relevance: "Primary source for official requirements before the brief.",
+        limitations: "Public plain-language rules. The entry agreement takes precedence.", methodology: "", parameters: "", conditions: "", relevance: "Primary source for official requirements before the brief.",
         status: "reviewed", metadataVerified: true, verifiedNote: "Page read on 2026-12-06.",
       },
       {
         id: "res-home", topic: "Competition sources", title: "BREEZE Engineering Challenge (public page)", authors: "ThermaLabs", published: "Accessed 2026-12-06",
-        doiOrUrl: "https://thermalabs.io/challenge/", keyFindings: "Challenge purpose and timeline overview.", limitations: "Homepage wording on application dates conflicts with the rules page.",
+        doiOrUrl: "https://thermalabs.io/challenge/", keyFindings: "Challenge purpose and timeline overview.", limitations: "Homepage wording on application dates conflicts with the rules page.", methodology: "", parameters: "", conditions: "",
         relevance: "Context for the challenge.", status: "reviewed", metadataVerified: true, verifiedNote: "Page read on 2026-12-06.",
       },
+      ...VERIFIED_REFERENCES,
     ],
     concepts: [
       concept("c-air", "Airflow-based cooling", "Fans move ambient air across the skin or through a spacer layer to increase convective and evaporative heat loss from the body.", "Body heat leaves by convection to moving air, plus evaporation of sweat. Heat goes straight to the surrounding air.", "Works only while ambient air is cooler than skin. Above skin temperature the airflow adds heat by convection. Evaporation of sweat weakens as humidity rises.", "Fan power only. Value to be sourced from datasheets."),

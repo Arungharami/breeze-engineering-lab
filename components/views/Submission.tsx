@@ -61,12 +61,18 @@ export function Submission() {
       </div>
 
       <div className={`banner ${r.ready ? "banner-info" : "banner-warn"}`} role="status">
-        <strong>{r.ready ? "All readiness checks pass." : `Not ready for submission: ${r.passed} of ${r.total} checks pass.`}</strong>{" "}
+        <strong>
+          {r.status === "ready" ? "All engineering readiness checks pass." : r.status === "blocked"
+            ? `Blocked: ${r.blockers.length} permission check${r.blockers.length === 1 ? "" : "s"} outstanding. ${r.passed} of ${r.total} checks pass.`
+            : `In progress: ${r.passed} of ${r.total} checks pass.`}
+        </strong>{" "}
+        {r.status === "blocked" && <>Until the gate below passes, only general research, software preparation, blank templates and generic calculations are permitted. </>}
         Checks are computed from the records. Sample diary entries, illustrative inputs, placeholder parts and an empty diary never count. Passing every check still needs your own review against the official brief.
       </div>
 
       <Section title="Permission and brief (gate G0)">
         <CheckList checks={r.permission} />
+        <p className="notes">Engineering readiness only. Software readiness (type check, unit and Python tests, build, browser and accessibility tests) is reported by CI on each pull request and does not count toward these checks.</p>
       </Section>
 
       <div className="deliverable-grid">

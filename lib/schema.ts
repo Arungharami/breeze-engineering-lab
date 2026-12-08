@@ -15,7 +15,8 @@ export const SPECS = {
   meta: { projectName: "string", owner: "string", stage: "string", stageNote: "string", lifecycleStage: "string", objectives: "string", createdAt: "string", updatedAt: "string" },
   competition: {
     applicationStatus: ["not-submitted", "submitted", "selected", "not-selected"], agreementStatus: ["not-received", "received", "signed"],
-    ndaStatus: ["not-received", "received", "signed"], briefStatus: ["not-received", "received"], eligibilityNotes: "string", notes: "string",
+    ndaStatus: ["not-received", "received", "signed"], briefStatus: ["not-received", "received"],
+    aiScopeStatus: ["not-confirmed", "permitted", "restricted"], ipTermsStatus: ["not-reviewed", "reviewed"], submissionMethodStatus: ["not-confirmed", "confirmed"], eligibilityNotes: "string", notes: "string",
   },
   milestone: { id: "string", title: "string", date: "string", status: ["upcoming", "done", "changed"], source: "string", note: "string" },
   task: { id: "string", title: "string", deliverable: DELIV, stage: TASK_STAGE, priority: PRIORITY, owner: "string", dependsOn: "strings", milestoneId: "string", due: "string", note: "string" },
@@ -28,7 +29,7 @@ export const SPECS = {
   },
   research: {
     id: "string", topic: "string", title: "string", authors: "string", published: "string", doiOrUrl: "string", keyFindings: "string",
-    limitations: "string", relevance: "string", status: ["to-review", "reviewed", "cited"], metadataVerified: "boolean", verifiedNote: "string",
+    limitations: "string", relevance: "string", methodology: "string", parameters: "string", conditions: "string", status: ["to-review", "reviewed", "cited"], metadataVerified: "boolean", verifiedNote: "string",
   },
   concept: {
     id: "string", name: "string", principle: "string", heatPath: "string", ambientLimits: "string", electricalDemand: "string",

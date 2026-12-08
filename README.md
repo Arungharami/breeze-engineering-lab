@@ -56,11 +56,12 @@ npm install
 npm run dev            # http://localhost:3000
 npm run typecheck
 npm test               # Node unit tests: calculations, validation, migration, control, twin, privacy
-npm run test:py        # Python reference cases (calculations/)
+npm run test:py        # Python mirror, incl. the shared hand-derived reference cases
 npm run build
 npm run test:e2e       # Playwright + axe; builds must exist (run npm run build first)
 npm run seed:csv       # regenerate data/*.csv from lib/seed.ts
 npm run render:assets  # after npm run build: re-render R01–R14 and the GLB (docs/rendering/render-pipeline.md)
+npm run export:submission -- --workspace backup.json  # submission folder, git-ignored (docs/submission-package.md)
 ```
 
 `npm run test:e2e` starts `next start` on port 3217 (override with `E2E_PORT`). Locally it uses the installed Microsoft Edge; set `PW_CHANNEL=""` and run `npx playwright install chromium` to use Playwright's Chromium instead.
@@ -117,6 +118,14 @@ Public information was last checked on 2026-12-06. Organizer dates and rules can
 - Render pipeline and manifest: [docs/rendering/render-pipeline.md](docs/rendering/render-pipeline.md), [docs/rendering/render-manifest.md](docs/rendering/render-manifest.md)
 
 Renders are three.js real-time images of an illustrative model, not photographs, not V-Ray or Cycles output, and not images of a built prototype. 3840×2160 masters stay outside the repository.
+
+## Engineering status
+
+- Audit, permission gate and exact blockers: [docs/engineering/audit-and-blockers.md](docs/engineering/audit-and-blockers.md)
+- Calculation verification (TypeScript and Python against hand derivations): [docs/engineering/calculation-verification.md](docs/engineering/calculation-verification.md)
+- Commercial benchmark method: [docs/research/benchmark-method.md](docs/research/benchmark-method.md)
+
+Competition-specific design work stays blocked until the permission gate in /competition passes.
 
 ## Status of results
 

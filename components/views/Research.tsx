@@ -22,6 +22,9 @@ const fields: FieldDef<ResearchRecord>[] = [
   { key: "doiOrUrl", label: "DOI or URL", column: true, help: "A DOI like 10.xxxx/… or a full https:// address.", render: (r) => r.doiOrUrl ? <SafeLink href={doiLink(r.doiOrUrl)}>{r.doiOrUrl.length > 38 ? r.doiOrUrl.slice(0, 36) + "…" : r.doiOrUrl}</SafeLink> : <span className="muted">—</span> },
   { key: "keyFindings", label: "Key findings", type: "textarea", help: "Your summary after reading. Leave blank until you have read it." },
   { key: "limitations", label: "Limitations", type: "textarea" },
+  { key: "methodology", label: "Research methodology", type: "textarea", help: "Experiment, simulation, review or standard. From the source, after reading." },
+  { key: "parameters", label: "Engineering parameters reported", type: "textarea", help: "Values with units exactly as the source reports them." },
+  { key: "conditions", label: "Experimental conditions", type: "textarea", help: "Ambient temperature, humidity, activity, subjects, duration." },
   { key: "relevance", label: "Relevance to BREEZE", type: "textarea" },
   { key: "status", label: "Status", type: "select", column: true, options: (Object.keys(STATUS_LABEL) as ResearchRecord["status"][]).map((s) => ({ value: s, label: STATUS_LABEL[s] })), render: (r) => <Badge tone={r.status === "cited" ? "good" : r.status === "reviewed" ? "info" : "muted"}>{STATUS_LABEL[r.status]}</Badge> },
   { key: "metadataVerified", label: "Bibliographic details checked against the publisher or Crossref", type: "checkbox", column: true, render: (r) => r.metadataVerified ? <Badge tone="good">Verified</Badge> : <Badge tone="warn">Unverified</Badge> },
@@ -87,7 +90,7 @@ export function Research() {
           itemName="source"
           rowTitle={(r) => r.title}
           empty="No sources match. Add a source you have read."
-          createRow={(): ResearchRecord => ({ id: newId("res"), topic: topic === "all" ? RESEARCH_TOPICS[0] : topic, title: "", authors: "", published: "", doiOrUrl: "", keyFindings: "", limitations: "", relevance: "", status: "to-review", metadataVerified: false, verifiedNote: "" })}
+          createRow={(): ResearchRecord => ({ id: newId("res"), topic: topic === "all" ? RESEARCH_TOPICS[0] : topic, title: "", authors: "", published: "", doiOrUrl: "", keyFindings: "", limitations: "", relevance: "", methodology: "", parameters: "", conditions: "", status: "to-review", metadataVerified: false, verifiedNote: "" })}
           onSave={(r) => update((w) => ({ ...w, research: upsert(w.research, r) }))}
           onDelete={(id) => update((w) => ({ ...w, research: removeById(w.research, id) }))}
         />

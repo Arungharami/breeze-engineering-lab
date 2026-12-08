@@ -11,6 +11,9 @@ const APP = [
 ] as const;
 const DOC = [{ value: "not-received", label: "Not received" }, { value: "received", label: "Received" }, { value: "signed", label: "Signed" }] as const;
 const BRIEF = [{ value: "not-received", label: "Not received" }, { value: "received", label: "Received" }] as const;
+const AI = [{ value: "not-confirmed", label: "Not confirmed" }, { value: "permitted", label: "Confirmed: permitted" }, { value: "restricted", label: "Confirmed: restricted" }] as const;
+const IP = [{ value: "not-reviewed", label: "Not reviewed" }, { value: "reviewed", label: "Reviewed" }] as const;
+const METHOD = [{ value: "not-confirmed", label: "Not confirmed" }, { value: "confirmed", label: "Confirmed" }] as const;
 
 export function Competition() {
   const { ws, update } = useWorkspace();
@@ -38,6 +41,9 @@ export function Competition() {
           <SelectField label="Entry agreement" value={c.agreementStatus} onChange={(v) => set({ agreementStatus: v })} options={DOC} />
           <SelectField label="NDA" value={c.ndaStatus} onChange={(v) => set({ ndaStatus: v })} options={DOC} />
           <SelectField label="Technical brief" value={c.briefStatus} onChange={(v) => set({ briefStatus: v })} options={BRIEF} help="Mission control suggests entering targets once this is Received." />
+          <SelectField label="Permitted AI assistance" value={c.aiScopeStatus} onChange={(v) => set({ aiScopeStatus: v })} options={AI} help="What the agreement or organizer allows. Restricted or unconfirmed blocks AI-assisted competition design work." />
+          <SelectField label="IP and publication terms" value={c.ipTermsStatus} onChange={(v) => set({ ipTermsStatus: v })} options={IP} help="Decides what may be published in this public repository." />
+          <SelectField label="Submission method and formats" value={c.submissionMethodStatus} onChange={(v) => set({ submissionMethodStatus: v })} options={METHOD} />
         </div>
         <div className="form-grid" style={{ marginTop: "0.85rem" }}>
           <div className="field-wide"><TextField label="Eligibility notes" multiline value={c.eligibilityNotes} onChange={(v) => set({ eligibilityNotes: v })} /></div>

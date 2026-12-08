@@ -6,7 +6,7 @@ import { RecordTable, type FieldDef } from "../RecordTable";
 import { newId, removeById, upsert } from "@/lib/ids";
 import { fmt } from "@/lib/exports";
 import type { Concept, Criterion } from "@/lib/types";
-import { weightedScore } from "@/lib/concepts";
+import { weightedScore, weightSensitivity } from "@/lib/concepts";
 
 export { weightedScore };
 
@@ -37,6 +37,8 @@ export function Concepts() {
       decision: { ...w.decision, scores: { ...w.decision.scores, [conceptId]: { ...(w.decision.scores[conceptId] ?? {}), [critId]: v } } },
     }));
   const activeCriteria = ws.criteria.filter((c) => c.weight > 0).length;
+  const sens = weightSensitivity(ws, 0.5);
+  const nameOf = (id: string | null) => (id ? ws.concepts.find((c) => c.id === id)?.name ?? id : "No single leader");
 
   return (
     <>
@@ -119,6 +121,32 @@ export function Concepts() {
           </table>
         </div>
         <p className="notes">Scores are judgement, not measurement. Record the evidence behind each score in the concept's Evidence field or in the diary.</p>
+      </Section>
+
+      <Section title="Weight sensitivity" aside={<span className="muted small">Each weight × 0.5, × 1.5 and × 0, one at a time</span>}>
+        {sens.baseLeader == null ? (
+          <p className="muted small">No single leading concept yet. Score the concepts first; ties count as no leader.</p>
+        ) : (
+          <>
+            <p className="small">Current leader: <strong>{nameOf(sens.baseLeader)}</strong>. {sens.rows.filter((r) => r.changesLeader).length} of {sens.rows.length} weights change the leader when varied.</p>
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Weight sensitivity">
+              <table>
+                <caption className="sr-only">Leading concept when each criterion weight is varied</caption>
+                <thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">× 0.5</th><th scope="col">× 1.5</th><th scope="col">Removed</th><th scope="col">Decision depends on it</th></tr></thead>
+                <tbody>
+                  {sens.rows.map((r) => (
+                    <tr key={r.criterionId}>
+                      <td>{r.name}</td><td className="mono">{r.weight}</td>
+                      <td>{nameOf(r.lowLeader)}</td><td>{nameOf(r.highLeader)}</td><td>{nameOf(r.zeroLeader)}</td>
+                      <td>{r.changesLeader ? <Badge tone="warn">Yes</Badge> : <Badge tone="good">No</Badge>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+        <p className="notes">A robust selection keeps the same leader across these changes. Where it does not, record why the chosen weight is justified.</p>
       </Section>
 
       <Section title="Selection">

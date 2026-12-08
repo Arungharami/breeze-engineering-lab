@@ -4,6 +4,19 @@ Results of commands actually run. A check is listed as passed only if it ran and
 
 Environment: Windows 11, Node.js 26.4, Python 3, Microsoft Edge (Playwright channel `msedge`). Date: 2026-12-07.
 
+## 1.1.0 (branch `feature/final-engineering-submission`, 2026-12-07, local run)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | Passed |
+| `npm test` | 68 of 68 passed (adds 10 reference cases, pipe-flow, sensitivity, weight-sensitivity, gate and v2→v3 migration tests) |
+| `npm run test:py` | 17 of 17 passed (adds shared reference cases, pipe flow, sensitivity, evaporation parity) |
+| `npm run build` | Passed, 29 routes |
+| `npm run test:e2e` | 131 of 131 passed (navigation, axe WCAG 2.2 A/AA light and dark, workflows, product, mobile) |
+| `npm run export:submission` (seed) | Wrote 34 files; status blocked, 4 of 30 checks |
+
+Two e2e expectations were updated for intended changes: the submission banner now reads "Blocked", and backups carry schema version 3.
+
 ## 1.0.0 (branch `feature/final-industrial-design`), 2026-12-07
 
 | Check | Command | Result |
