@@ -78,3 +78,23 @@ test("product model definition is consistent", () => {
   assert.ok(necklineY(0) < necklineY(Math.PI));
   assert.ok(hemY(Math.PI) < hemY(0));
 });
+
+test("seed workspace is blocked by the permission gate, with every gate check listed as a blocker", () => {
+  const r = readiness(createSeedWorkspace());
+  assert.equal(r.status, "blocked");
+  assert.equal(r.permission.length, 6);
+  assert.equal(r.blockers.length, 6);
+  assert.ok(r.permission.some((c) => /AI assistance/.test(c.label)));
+});
+
+test("a restricted AI scope still blocks; only 'permitted' clears that check", () => {
+  const ws = createSeedWorkspace();
+  ws.competition = { ...ws.competition, applicationStatus: "selected", agreementStatus: "signed", ndaStatus: "signed", briefStatus: "received", ipTermsStatus: "reviewed", submissionMethodStatus: "confirmed", aiScopeStatus: "restricted" };
+  let r = readiness(ws);
+  assert.equal(r.status, "blocked");
+  assert.deepEqual(r.blockers.map((c) => c.label), ["Permitted scope of AI assistance confirmed"]);
+  ws.competition.aiScopeStatus = "permitted";
+  r = readiness(ws);
+  assert.equal(r.status, "in-progress"); // permission clear, engineering evidence still missing
+  assert.equal(r.ready, false);
+});

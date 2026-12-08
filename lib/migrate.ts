@@ -1,7 +1,8 @@
-// Schema migrations. v1 (first release) → v2 (research platform).
+// Schema migrations. v1 (first release) → v2 (research platform) → v3 (submission gate).
 // User records are preserved; new collections come from the seed.
 
 import { createSeedWorkspace } from "./seed.ts";
+import { VERIFIED_REFERENCES } from "./references.ts";
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -10,9 +11,32 @@ const arr = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter(isObj) : []);
 const STAGE_FROM_STATUS: Record<string, string> = { todo: "backlog", "in-progress": "design", done: "completed" };
 const EVIDENCE_FROM_V1: Record<string, string> = { none: "none", planned: "proposed", calculated: "calculated", simulated: "simulated", measured: "bench-tested" };
 
-/** Returns a v2-shaped object for validation. Throws nothing; validation reports problems. */
+/** Returns a latest-version object for validation. Throws nothing; validation reports problems. */
 export function migrateToLatest(raw: unknown): unknown {
-  if (!isObj(raw) || raw.schemaVersion !== 1) return raw;
+  let w = raw;
+  if (isObj(w) && w.schemaVersion === 1) w = v1ToV2(w);
+  if (isObj(w) && w.schemaVersion === 2) w = v2ToV3(w);
+  return w;
+}
+
+/**
+ * v2 → v3: adds the AI-scope, IP-terms and submission-method statuses (all unconfirmed),
+ * blank methodology / parameters / conditions on research records, and the verified
+ * reference list (records whose id already exists are left as the user has them).
+ */
+function v2ToV3(raw: Obj): Obj {
+  const comp = isObj(raw.competition) ? raw.competition : {};
+  const research: Obj[] = arr(raw.research).map((r) => ({ methodology: "", parameters: "", conditions: "", ...r }));
+  const have = new Set(research.map((r) => r.id));
+  return {
+    ...raw,
+    schemaVersion: 3,
+    competition: { aiScopeStatus: "not-confirmed", ipTermsStatus: "not-reviewed", submissionMethodStatus: "not-confirmed", ...comp },
+    research: [...research, ...VERIFIED_REFERENCES.filter((r) => !have.has(r.id))],
+  };
+}
+
+function v1ToV2(raw: Obj): Obj {
   const seed = createSeedWorkspace(typeof (raw.meta as Obj)?.createdAt === "string" ? ((raw.meta as Obj).createdAt as string) : undefined) as unknown as Obj;
   const v1Meta = isObj(raw.meta) ? raw.meta : {};
   const thermal = isObj(raw.thermal) ? raw.thermal : {};

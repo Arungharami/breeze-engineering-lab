@@ -107,14 +107,15 @@ test("report and diary come from workspace data", () => {
   assert.doesNotMatch(diaryMarkdown(ws, false), /SAMPLE ENTRY/);
 });
 
-test("v1 workspace migrates to v2 without losing records", () => {
+test("v1 workspace migrates to the latest version without losing records", () => {
   const v1 = JSON.parse(V1_SAMPLE);
   const s = memory();
   s.setItem(LEGACY_KEYS[0], JSON.stringify(v1));
   const r = loadWorkspace(s);
   assert.equal(r.status.kind, "migrated");
   const w = r.workspace;
-  assert.equal(w.schemaVersion, 2);
+  assert.equal(w.schemaVersion, 3);
+  assert.equal(w.competition.aiScopeStatus, "not-confirmed");
   assert.equal(w.requirements.find((x) => x.reqId === "MY-01")?.evidenceLevel, "bench-tested"); // measured → bench-tested
   assert.equal(w.tasks.find((t) => t.id === "t1")?.stage, "completed");
   assert.equal(w.tasks.find((t) => t.id === "t2")?.stage, "design");
@@ -127,3 +128,26 @@ test("v1 workspace migrates to v2 without losing records", () => {
 });
 
 const V1_SAMPLE = readFileSync(new URL("./fixtures/v1-workspace.json", import.meta.url), "utf8");
+
+test("v2 workspace migrates to v3: gate statuses unconfirmed, user research kept, verified references added", () => {
+  const v2 = JSON.parse(JSON.stringify(createSeedWorkspace())) as Record<string, any>;
+  v2.schemaVersion = 2;
+  delete v2.competition.aiScopeStatus; delete v2.competition.ipTermsStatus; delete v2.competition.submissionMethodStatus;
+  v2.competition.agreementStatus = "signed";
+  v2.research = v2.research.slice(0, 3).map((r: Record<string, unknown>) => { const { methodology, parameters, conditions, ...rest } = r; void methodology; void parameters; void conditions; return rest; });
+  v2.research.push({ id: "res-gao-2010", topic: "Phase-change materials", title: "Edited by me", authors: "", published: "", doiOrUrl: "", keyFindings: "MY NOTES", limitations: "", relevance: "", status: "reviewed", metadataVerified: true, verifiedNote: "" });
+  const r = parseWorkspaceText(JSON.stringify(v2));
+  assert.ok(r.ok, !r.ok ? r.errors.join("; ") : "");
+  const w = r.data;
+  assert.equal(w.schemaVersion, 3);
+  assert.equal(w.competition.agreementStatus, "signed");
+  assert.equal(w.competition.aiScopeStatus, "not-confirmed");
+  assert.equal(w.competition.ipTermsStatus, "not-reviewed");
+  assert.equal(w.competition.submissionMethodStatus, "not-confirmed");
+  const gao = w.research.filter((x) => x.id === "res-gao-2010");
+  assert.equal(gao.length, 1);
+  assert.equal(gao[0].keyFindings, "MY NOTES");
+  assert.equal(gao[0].methodology, "");
+  assert.ok(w.research.some((x) => x.id === "res-niosh-2016"));
+  assert.equal(new Set(w.research.map((x) => x.id)).size, w.research.length);
+});

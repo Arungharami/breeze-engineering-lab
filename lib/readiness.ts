@@ -7,7 +7,15 @@ import { componentTotals, isIllustrativeExample, rpn } from "./calc.ts";
 
 export interface Check { label: string; ok: boolean; href: string; detail?: string }
 export interface DeliverableReadiness { id: DeliverableId; title: string; checks: Check[]; passed: number; ready: boolean }
-export interface Readiness { permission: Check[]; deliverables: DeliverableReadiness[]; ready: boolean; passed: number; total: number }
+/**
+ * blocked     - a permission check fails: only general preparation is allowed, no competition-specific design work
+ * in-progress - permission is in place, some engineering checks still fail
+ * ready       - every check passes
+ * This is ENGINEERING readiness, derived from records. Software readiness (type check, tests, build,
+ * accessibility) is reported by CI on each pull request and never counts toward it.
+ */
+export type ReadinessStatus = "blocked" | "in-progress" | "ready";
+export interface Readiness { permission: Check[]; deliverables: DeliverableReadiness[]; ready: boolean; passed: number; total: number; status: ReadinessStatus; blockers: Check[] }
 
 const PLACEHOLDER = /pending official brief|illustrative|placeholder|sample|to select|tbd|todo/i;
 
@@ -32,6 +40,9 @@ export function readiness(ws: Workspace): Readiness {
     { label: "Selected for the competition", ok: ws.competition.applicationStatus === "selected", href: "/competition" },
     { label: "Entry agreement and NDA signed", ok: ws.competition.agreementStatus === "signed" && ws.competition.ndaStatus === "signed", href: "/competition" },
     { label: "Official technical brief received", ok: ws.competition.briefStatus === "received", href: "/competition" },
+    { label: "Permitted scope of AI assistance confirmed", ok: ws.competition.aiScopeStatus === "permitted", href: "/competition", detail: "Confirmed with the organizer or the agreement. \"Restricted\" also blocks AI-assisted design work." },
+    { label: "IP ownership and publication terms reviewed", ok: ws.competition.ipTermsStatus === "reviewed", href: "/competition", detail: "Decides what may appear in this public repository" },
+    { label: "Submission method and file formats confirmed", ok: ws.competition.submissionMethodStatus === "confirmed", href: "/competition" },
   ];
 
   const deliverables: DeliverableReadiness[] = [
@@ -73,5 +84,7 @@ export function readiness(ws: Workspace): Readiness {
 
   const all = [...permission, ...deliverables.flatMap((x) => x.checks)];
   const passed = all.filter((c) => c.ok).length;
-  return { permission, deliverables, ready: passed === all.length, passed, total: all.length };
+  const blockers = permission.filter((c) => !c.ok);
+  const ready = passed === all.length;
+  return { permission, deliverables, ready, passed, total: all.length, status: blockers.length ? "blocked" : ready ? "ready" : "in-progress", blockers };
 }

@@ -59,7 +59,8 @@ test.describe("product pages", () => {
     await page.goto("/submission");
     await page.getByLabel("Executive summary").fill("Draft.");
     await expect.poll(() => page.evaluate(() => localStorage.getItem("breeze-lab:workspace:v2") !== null)).toBe(true);
-    await expect(page.getByRole("status").filter({ hasText: "Not ready for submission" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Blocked: 6 permission checks outstanding" })).toBeVisible();
+    await expect(page.locator("li", { hasText: "Permitted scope of AI assistance confirmed" })).toContainText("Missing");
     const diary = page.locator(".deliverable-card", { hasText: "Engineering design diary" });
     await expect(diary.getByText(/Not ready/)).toBeVisible();
     await expect(diary.locator("li", { hasText: "No sample entries left" })).toContainText("Missing");

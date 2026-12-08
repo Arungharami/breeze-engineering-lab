@@ -2,7 +2,9 @@
 
 - Public repository: never add brief contents, NDA or agreement text, credentials or personal application data.
 - Do not invent performance targets. Use "Pending official brief" (`PENDING` in lib/seed.ts) until a sourced value exists.
-- `lib/calc.ts` and `calculations/breeze_calcs.py` must stay equivalent. Update both, together with `tests/calc.test.ts` and `calculations/test_breeze_calcs.py`.
+- `lib/calc.ts` and `calculations/breeze_calcs.py` must stay equivalent. Update both, together with `tests/calc.test.ts` and `calculations/test_breeze_calcs.py`. Add a hand-derived case to `calculations/reference_cases.json` for any new model; expected values come from the derivation, never from running the code.
+- Research records may be marked `metadataVerified` only after checking them against Crossref or the publisher. Never fill key findings, methods or parameters for a source nobody has read.
+- Competition-specific design work (architecture selection, scores, part selection, geometry revisions) waits until every permission check in `lib/readiness.ts` passes.
 - Changing the data model means updating `lib/types.ts`, `lib/schema.ts` (`SPECS`), and `lib/seed.ts`. Bump `SCHEMA_VERSION` and add a migration if stored data would no longer validate.
 - Before committing, run `npm run typecheck && npm test && npm run test:py && npm run build`. Run `npm run test:e2e` for UI changes.
 - Never fabricate research papers, DOIs, citations, supplier prices, specifications or test results. Never label simulated output as a physical test.

@@ -167,3 +167,22 @@ test("FMEA RPN, sweep and progress", () => {
   assert.deepEqual(progress([]), { done: 0, inProgress: 0, total: 0, percent: 0 });
   assert.equal(progress([{ stage: "completed" }, { stage: "backlog" }, { stage: "design" }, { stage: "backlog" }]).percent, 38);
 });
+
+test("decision weight sensitivity finds weights the leader depends on", async () => {
+  const { weightSensitivity, leader } = await import("../lib/concepts.ts");
+  const ws = createSeedWorkspace();
+  assert.equal(leader(ws), null); // nothing scored in the seed
+  ws.criteria = [{ id: "a", name: "A", weight: 1, note: "" }, { id: "b", name: "B", weight: 1, note: "" }];
+  ws.concepts = ws.concepts.slice(0, 2);
+  const [x, y] = ws.concepts.map((c) => c.id);
+  ws.decision.scores = { [x]: { a: 5, b: 1 }, [y]: { a: 1, b: 4 } }; // x leads 3.0 vs 2.5
+  assert.equal(leader(ws), x);
+  const s = weightSensitivity(ws, 0.5);
+  assert.equal(s.baseLeader, x);
+  const a = s.rows.find((r) => r.criterionId === "a")!;
+  const b = s.rows.find((r) => r.criterionId === "b")!;
+  assert.equal(a.zeroLeader, y); // removing A hands the lead to y
+  assert.equal(a.changesLeader, true);
+  assert.equal(b.highLeader, y); // B × 1.5: x = (5 + 1.5)/2.5 = 2.6, y = (1 + 6)/2.5 = 2.8 → y leads
+  assert.equal(b.changesLeader, true);
+});

@@ -1,0 +1,204 @@
+{
+  "note": "Reference cases for cross-checking lib/calc.ts and calculations/breeze_calcs.py. Inputs are test values chosen for easy hand calculation, NOT sourced design values or material properties. Expected values come from the derivation text (closed forms or alternative formulas), not from either implementation. Agreement shows the code matches the equations; it does not show the equations describe the physical system.",
+  "cases": [
+    {
+      "id": "RC-01",
+      "fn": "runtime",
+      "inputs": {
+        "batteryWh": 100,
+        "usableFraction": 0.8,
+        "efficiency": 0.9,
+        "activeLoadW": 30,
+        "idleLoadW": 2,
+        "dutyFraction": 0.6
+      },
+      "expected": {
+        "deliveredWh": 72.0,
+        "averageLoadW": 18.8,
+        "runtimeH": 3.829787234042553
+      },
+      "relTol": 1e-06,
+      "derivation": "100 Wh × 0.8 × 0.9 = 72 Wh. 30 W × 0.6 + 2 W × 0.4 = 18.8 W. 72 / 18.8 = 3.8298 h."
+    },
+    {
+      "id": "RC-02",
+      "fn": "storageDuration",
+      "inputs": {
+        "massKg": 1,
+        "latentHeatKJkg": 200,
+        "specificHeatKJkgK": 2,
+        "sensibleDeltaK": 5,
+        "usableFraction": 0.8,
+        "heatLoadW": 100
+      },
+      "expected": {
+        "latentKJ": 200.0,
+        "sensibleKJ": 10.0,
+        "usableKJ": 168.0,
+        "usableWh": 46.666666666666664,
+        "durationH": 0.4666666666666666
+      },
+      "relTol": 1e-06,
+      "derivation": "1 kg × 200 kJ/kg = 200 kJ; 1 × 2 × 5 = 10 kJ; (210) × 0.8 = 168 kJ = 46.667 Wh; / 100 W = 0.46667 h."
+    },
+    {
+      "id": "RC-03",
+      "fn": "liquidTransport",
+      "inputs": {
+        "flowLmin": 0.6,
+        "densityKgM3": 1000,
+        "specificHeatJkgK": 4000,
+        "deltaTK": 5
+      },
+      "expected": {
+        "massFlowKgS": 0.01,
+        "heatW": 200.0
+      },
+      "relTol": 1e-06,
+      "derivation": "0.6 L/min = 1e-5 m³/s; × 1000 kg/m³ = 0.01 kg/s; × 4000 J/(kg·K) × 5 K = 200 W."
+    },
+    {
+      "id": "RC-04",
+      "fn": "heatRejection",
+      "inputs": {
+        "extractedW": 20,
+        "electricalW": 40
+      },
+      "expected": {
+        "rejectedW": 60.0,
+        "cop": 0.5
+      },
+      "relTol": 1e-06,
+      "derivation": "First law: 20 + 40 = 60 W; COP = 20/40."
+    },
+    {
+      "id": "RC-05",
+      "fn": "convection",
+      "inputs": {
+        "hWm2K": 10,
+        "areaM2": 1,
+        "surfaceC": 34,
+        "fluidC": 30
+      },
+      "expected": {
+        "heatW": 40.0,
+        "resistanceKW": 0.1
+      },
+      "relTol": 1e-06,
+      "derivation": "10 × 1 × (34 − 30) = 40 W; R = 1/(hA) = 0.1 K/W."
+    },
+    {
+      "id": "RC-06",
+      "fn": "conductionSeries",
+      "inputs": {
+        "areaM2": 0.1,
+        "hotC": 34,
+        "coldC": 24,
+        "layers": [
+          {
+            "name": "a",
+            "thicknessMm": 2,
+            "kWmK": 0.04,
+            "source": "test"
+          },
+          {
+            "name": "b",
+            "thicknessMm": 1,
+            "kWmK": 0.2,
+            "source": "test"
+          }
+        ]
+      },
+      "expected": {
+        "totalResistanceKW": 0.55,
+        "heatW": 18.18181818181818
+      },
+      "relTol": 1e-06,
+      "derivation": "R = 0.002/(0.04 × 0.1) + 0.001/(0.2 × 0.1) = 0.5 + 0.05 = 0.55 K/W; Q = 10 K / 0.55 = 18.18 W."
+    },
+    {
+      "id": "RC-07",
+      "fn": "thermoelectric",
+      "inputs": {
+        "seebeckVK": 0.05,
+        "resistanceOhm": 2,
+        "conductanceWK": 0.5,
+        "currentA": 2,
+        "coldC": 20,
+        "hotC": 40,
+        "modules": 1
+      },
+      "expected": {
+        "coolingW": 15.314999999999998,
+        "electricalW": 10.0,
+        "hotSideW": 25.314999999999998,
+        "cop": 1.5314999999999999,
+        "voltageV": 5.0
+      },
+      "relTol": 1e-06,
+      "derivation": "Qc = 0.05·2·293.15 − ½·4·2 − 0.5·20 = 15.315 W; P = 0.05·2·20 + 4·2 = 10 W; Qh = 25.315 W; V = 0.05·20 + 2·2 = 5 V."
+    },
+    {
+      "id": "RC-08",
+      "fn": "coolingDemand",
+      "inputs": {
+        "metabolicW": 300,
+        "externalWorkW": 30,
+        "hWm2K": 5,
+        "areaM2": 1.8,
+        "skinC": 35,
+        "ambientC": 40,
+        "radiantW": 20,
+        "evaporativeLossW": 150
+      },
+      "expected": {
+        "convectiveGainW": 45.0,
+        "demandW": 185.0
+      },
+      "relTol": 1e-06,
+      "derivation": "(300 − 30) + 5 × 1.8 × (40 − 35) + 20 − 150 = 270 + 45 + 20 − 150 = 185 W."
+    },
+    {
+      "id": "RC-09",
+      "fn": "pipeFlow",
+      "inputs": {
+        "flowLmin": 0.5,
+        "innerDiameterMm": 6,
+        "lengthM": 10,
+        "densityKgM3": 1000,
+        "viscosityPaS": 0.001,
+        "minorLossK": 0,
+        "pumpEfficiency": 0.25
+      },
+      "expected": {
+        "reynolds": 1768.388256576615,
+        "pressureDropPa": 2619.8344541875776,
+        "hydraulicW": 0.021831953784896482,
+        "pumpElectricalW": 0.08732781513958593
+      },
+      "relTol": 1e-06,
+      "derivation": "Laminar (Re = 4ρQ/(πDμ) ≈ 1768.4). Independent check by Hagen–Poiseuille: Δp = 128·μ·L·Q/(π·D⁴) ≈ 2619.8 Pa; hydraulic = Δp·Q ≈ 0.02183 W; ÷ 0.25 pump efficiency."
+    },
+    {
+      "id": "RC-10",
+      "fn": "pipeFlow",
+      "inputs": {
+        "flowLmin": 3,
+        "innerDiameterMm": 4,
+        "lengthM": 1,
+        "densityKgM3": 1000,
+        "viscosityPaS": 0.001,
+        "minorLossK": 1.5,
+        "pumpEfficiency": 0.5
+      },
+      "expected": {
+        "reynolds": 15915.494309189533,
+        "frictionFactor": 0.02816964940864363,
+        "pressureDropPa": 67619.32270952108,
+        "pumpElectricalW": 6.761932270952108
+      },
+      "relTol": 1e-06,
+      "derivation": "Re = 4ρQ/(πDμ) ≈ 15915 (turbulent). Blasius f = 0.3164·Re^−0.25 ≈ 0.0282; Δp = (f·L/D + 1.5)·ρv²/2."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 // stored in the browser, exported, validated and imported again.
 // v1 workspaces are migrated by lib/migrate.ts.
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type Num = number | null; // null = not yet known / left blank on purpose
 
@@ -41,6 +41,9 @@ export interface Competition {
   agreementStatus: "not-received" | "received" | "signed";
   ndaStatus: "not-received" | "received" | "signed";
   briefStatus: "not-received" | "received";
+  aiScopeStatus: "not-confirmed" | "permitted" | "restricted"; // permitted scope of AI assistance, per the organizer
+  ipTermsStatus: "not-reviewed" | "reviewed"; // IP ownership and publication restrictions
+  submissionMethodStatus: "not-confirmed" | "confirmed"; // final submission method and formats
   eligibilityNotes: string;
   notes: string;
 }
@@ -114,6 +117,7 @@ export const RESEARCH_TOPICS = [
   "Wearable thermal management", "Human thermal comfort", "Thermoelectric cooling", "Evaporative cooling",
   "Liquid circulation cooling", "Phase-change materials", "Ventilation and airflow", "Battery technology",
   "Smart textiles", "Embedded control systems", "Standards and regulations", "Competition sources",
+  "Human thermal regulation", "Occupational heat exposure", "Compact heat exchangers", "Ergonomics and weight distribution", "Electrical and thermal safety",
 ] as const;
 
 export interface ResearchRecord {
@@ -126,6 +130,9 @@ export interface ResearchRecord {
   keyFindings: string;
   limitations: string;
   relevance: string;
+  methodology: string;
+  parameters: string; // relevant engineering parameters, with units, as reported by the source
+  conditions: string; // experimental conditions
   status: "to-review" | "reviewed" | "cited";
   metadataVerified: boolean;
   verifiedNote: string;

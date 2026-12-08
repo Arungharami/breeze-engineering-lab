@@ -325,6 +325,62 @@ export function coolingDemand(i: { metabolicW: Num; externalWorkW: Num; hWm2K: N
   return ok({ convectiveGainW: conv, demandW: demand }, warnings);
 }
 
+export interface PipeFlowOutput {
+  velocityMs: number; reynolds: number; regime: "laminar" | "transitional" | "turbulent"; frictionFactor: number;
+  pressureDropPa: number; hydraulicW: number; pumpElectricalW: number;
+}
+/**
+ * Pressure drop and pump power for a liquid loop in a smooth round tube (Darcy–Weisbach):
+ *   v = Q / (π D²/4) ;  Re = ρ v D / μ
+ *   f = 64 / Re (Re < 2300) ;  f = 0.3164 · Re^−0.25 (Blasius, smooth tube, 4000 ≤ Re ≤ 1e5)
+ *   Transitional 2300 ≤ Re < 4000: the larger of the two (conservative), with a warning.
+ *   Δp = (f · L / D + ΣK) · ρ v² / 2 ;  hydraulic W = Δp · Q ;  pump electrical W = hydraulic / η_pump
+ * Fluid properties must come from a cited source at the operating temperature.
+ */
+export function pipeFlow(i: { flowLmin: Num; innerDiameterMm: Num; lengthM: Num; densityKgM3: Num; viscosityPaS: Num; minorLossK: Num; pumpEfficiency: Num }): CalcResult<PipeFlowOutput> {
+  const errors: string[] = [];
+  const flow = requirePositive("Flow rate", i.flowLmin, errors);
+  const dmm = requirePositive("Inner diameter", i.innerDiameterMm, errors);
+  const len = requirePositive("Tube length", i.lengthM, errors);
+  const rho = requirePositive("Density", i.densityKgM3, errors);
+  const mu = requirePositive("Dynamic viscosity", i.viscosityPaS, errors);
+  const k = i.minorLossK == null ? 0 : requireNonNegative("Minor loss coefficient", i.minorLossK, errors);
+  const eta = requireFraction("Pump efficiency", i.pumpEfficiency, errors, false);
+  if (errors.length) return { ok: false, errors };
+  const q = flow / 1000 / 60; // m³/s
+  const d = dmm / 1000;
+  const v = q / ((Math.PI * d * d) / 4);
+  const re = (rho * v * d) / mu;
+  const lam = 64 / re;
+  const blasius = 0.3164 * Math.pow(re, -0.25);
+  const warnings: string[] = [];
+  let f: number;
+  let regime: PipeFlowOutput["regime"];
+  if (re < 2300) { f = lam; regime = "laminar"; }
+  else if (re < 4000) { f = Math.max(lam, blasius); regime = "transitional"; warnings.push("Transitional flow (2300 ≤ Re < 4000). The friction factor is uncertain; the larger estimate is used."); }
+  else { f = blasius; regime = "turbulent"; if (re > 1e5) warnings.push("Re above 1e5 is outside the Blasius range."); }
+  if (i.minorLossK == null) warnings.push("Fittings, connectors and bends are excluded (ΣK blank).");
+  const dp = (f * (len / d) + k) * (rho * v * v) / 2;
+  const hyd = dp * q;
+  return ok({ velocityMs: v, reynolds: re, regime, frictionFactor: f, pressureDropPa: dp, hydraulicW: hyd, pumpElectricalW: hyd / eta }, warnings);
+}
+
+export interface SensitivityRow { key: string; base: number; low: number | null; high: number | null; swing: number | null }
+/**
+ * One-at-a-time sensitivity: each parameter is moved by ±fraction of its base value while the others stay at base.
+ * Rows are sorted by swing |high − low| (largest first), i.e. a tornado chart order. Says nothing about interactions.
+ */
+export function oatSensitivity<P extends Record<string, number>>(base: P, keys: (keyof P & string)[], f: (p: P) => number | null, fraction = 0.2): { baseValue: number | null; rows: SensitivityRow[] } {
+  const baseValue = f(base);
+  const rows = keys.map((key) => {
+    const low = f({ ...base, [key]: base[key] * (1 - fraction) });
+    const high = f({ ...base, [key]: base[key] * (1 + fraction) });
+    return { key, base: base[key], low, high, swing: low != null && high != null ? Math.abs(high - low) : null };
+  });
+  rows.sort((a, b) => (b.swing ?? -1) - (a.swing ?? -1));
+  return { baseValue, rows };
+}
+
 /** One-at-a-time sensitivity sweep: evaluates f across values of one parameter. */
 export function sweep(values: number[], f: (x: number) => number | null): { x: number; y: number | null }[] {
   return values.map((x) => {

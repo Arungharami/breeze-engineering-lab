@@ -24,3 +24,6 @@ confidential/
 
 # Full-resolution render masters stay outside the repository
 renders-master/
+
+# Generated submission package: may contain confidential brief data from a workspace backup
+BREEZE_Final_Submission/
