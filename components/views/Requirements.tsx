@@ -10,9 +10,14 @@ import { requirementsCsv } from "@/lib/exports";
 import { downloadText, stamp } from "@/lib/download";
 import { PENDING } from "@/lib/seed";
 
-export const KIND_LABEL: Record<Requirement["kind"], string> = { official: "Official", assumption: "Proposed assumption", deliverable: "Submission deliverable" };
+export const KIND_LABEL: Record<Requirement["kind"], string> = { official: "Official", assumption: "Assumption", "proposed-target": "Proposed target", deliverable: "Submission deliverable" };
 export const STATUS_LABEL: Record<Requirement["status"], string> = { "pending-brief": "Pending brief", draft: "Draft", agreed: "Agreed", verified: "Verified", "at-risk": "At risk" };
-export const EVIDENCE_LABEL: Record<Requirement["evidenceLevel"], string> = { none: "None", planned: "Planned", calculated: "Calculated", simulated: "Simulated", measured: "Measured" };
+export const EVIDENCE_LABEL: Record<Requirement["evidenceLevel"], string> = { none: "None", proposed: "Proposed", calculated: "Calculated", simulated: "Simulated", "bench-tested": "Bench-tested", validated: "Validated" }
+
+export function EvidenceBadge({ level }: { level: Requirement["evidenceLevel"] }) {
+  const tone = level === "validated" || level === "bench-tested" ? "good" : level === "simulated" ? "sim" : level === "calculated" ? "info" : "muted";
+  return <Badge tone={tone}>{EVIDENCE_LABEL[level]}</Badge>;
+};
 
 export function KindBadge({ kind }: { kind: Requirement["kind"] }) {
   return <Badge tone={kind === "official" ? "info" : kind === "deliverable" ? "teal" : "warn"}>{KIND_LABEL[kind]}</Badge>;
@@ -22,7 +27,7 @@ export function StatusBadge({ s }: { s: Requirement["status"] }) {
 }
 
 const fields: FieldDef<Requirement>[] = [
-  { key: "reqId", label: "ID", column: true, required: true, help: "OFF- official, ASM- assumption, DEL- deliverable." },
+  { key: "reqId", label: "ID", column: true, required: true, help: "OFF- official, ASM- assumption, PT- proposed target, DEL- deliverable." },
   { key: "kind", label: "Type", type: "select", column: true, options: REQ_KIND.map((k) => ({ value: k, label: KIND_LABEL[k] })), render: (r) => <KindBadge kind={r.kind} /> },
   { key: "requirement", label: "Requirement", type: "textarea", column: true, required: true },
   { key: "target", label: "Target", column: true, help: `Leave as "${PENDING}" until the brief gives a number.`, render: (r) => r.target === PENDING ? <Badge tone="warn">{PENDING}</Badge> : r.target || <span className="muted">—</span> },
@@ -31,7 +36,10 @@ const fields: FieldDef<Requirement>[] = [
   { key: "source", label: "Source", type: "textarea", help: "Public page, brief section, standard or your own assumption." },
   { key: "verificationMethod", label: "Verification method", type: "textarea" },
   { key: "plannedCheck", label: "Planned check", type: "textarea" },
-  { key: "evidenceLevel", label: "Evidence level", type: "select", options: EVIDENCE_LEVEL.map((e) => ({ value: e, label: EVIDENCE_LABEL[e] })) },
+  { key: "calculationRef", label: "Calculation reference", help: "Lab and calculation name, e.g. Thermal lab › Cooling demand." },
+  { key: "decisionRef", label: "Design decision reference", help: "Diary entry or concept decision that this requirement drives." },
+  { key: "testIds", label: "Linked test IDs", type: "strings", column: true, help: "Comma-separated test plan IDs, e.g. TP-01, TP-04." },
+  { key: "evidenceLevel", label: "Evidence level", type: "select", column: true, options: EVIDENCE_LEVEL.map((e) => ({ value: e, label: EVIDENCE_LABEL[e] })), render: (r) => <EvidenceBadge level={r.evidenceLevel} />, help: "Proposed → calculated → simulated → bench-tested → validated. Simulated results are never physical tests." },
   { key: "evidenceRef", label: "Evidence reference", help: "Calculation name, file, test record or link." },
   { key: "status", label: "Status", type: "select", column: true, options: REQ_STATUS.map((s) => ({ value: s, label: STATUS_LABEL[s] })), render: (r) => <StatusBadge s={r.status} /> },
   { key: "notes", label: "Notes", type: "textarea" },
@@ -48,7 +56,7 @@ export function Requirements() {
     <>
       <PageHeader
         title="Requirements"
-        lead="Official requirements come from the organizer. Proposed assumptions are yours until the brief confirms them. Exact targets stay pending until the official brief arrives."
+        lead="Official requirements come from the organizer. Assumptions and proposed targets are yours until the brief confirms them. Exact targets stay pending until the official brief arrives."
         actions={<button className="btn" onClick={() => downloadText(`breeze-requirements-${stamp()}.csv`, requirementsCsv(ws), "text/csv")}>Download CSV</button>}
       />
       <div className="banner banner-warn">
@@ -76,7 +84,7 @@ export function Requirements() {
           rowTitle={(r) => r.reqId}
           createRow={(): Requirement => ({
             id: newId("r"), reqId: "", requirement: "", kind: "assumption", target: PENDING, units: "", conditions: "", source: "",
-            verificationMethod: "", plannedCheck: "", evidenceLevel: "none", evidenceRef: "", status: "draft", notes: "",
+            verificationMethod: "", plannedCheck: "", calculationRef: "", decisionRef: "", testIds: [], evidenceLevel: "none", evidenceRef: "", status: "draft", notes: "",
           })}
           onSave={(r) => update((w) => ({ ...w, requirements: upsert(w.requirements, r) }))}
           onDelete={(id) => update((w) => ({ ...w, requirements: removeById(w.requirements, id) }))}

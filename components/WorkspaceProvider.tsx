@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { CORRUPT_KEY, loadWorkspace, saveWorkspace, type KV, type LoadStatus } from "@/lib/storage";
+import { CORRUPT_KEY, STORAGE_KEY, loadWorkspace, saveWorkspace, type KV, type LoadStatus } from "@/lib/storage";
 import { createSeedWorkspace } from "@/lib/seed";
 import type { Workspace } from "@/lib/types";
 
@@ -79,7 +79,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // Keep other tabs in sync.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== "breeze-lab:workspace:v1" || e.newValue === null) return;
+      if (e.key !== STORAGE_KEY || e.newValue === null) return;
       const { workspace, status } = loadWorkspace(store.current);
       if (status.kind === "loaded") setWs(workspace);
     };

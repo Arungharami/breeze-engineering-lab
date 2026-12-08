@@ -5,7 +5,10 @@ import { PageHeader, Section, NumberInput, TextField, Badge } from "../ui";
 import { RecordTable, type FieldDef } from "../RecordTable";
 import { newId, removeById, upsert } from "@/lib/ids";
 import { fmt } from "@/lib/exports";
-import type { Concept, Criterion, Workspace } from "@/lib/types";
+import type { Concept, Criterion } from "@/lib/types";
+import { weightedScore } from "@/lib/concepts";
+
+export { weightedScore };
 
 const conceptFields: FieldDef<Concept>[] = [
   { key: "name", label: "Concept", column: true, required: true },
@@ -26,20 +29,6 @@ const criterionFields: FieldDef<Criterion>[] = [
   { key: "note", label: "Note", column: true },
 ];
 
-export function weightedScore(ws: Workspace, conceptId: string): { score: number | null; scored: number } {
-  let num = 0;
-  let den = 0;
-  let scored = 0;
-  for (const c of ws.criteria) {
-    const v = ws.decision.scores[conceptId]?.[c.id];
-    if (v == null || c.weight <= 0) continue;
-    num += v * c.weight;
-    den += c.weight;
-    scored++;
-  }
-  return { score: den > 0 ? num / den : null, scored };
-}
-
 export function Concepts() {
   const { ws, update } = useWorkspace();
   const setScore = (conceptId: string, critId: string, v: number | null) =>
@@ -52,8 +41,8 @@ export function Concepts() {
   return (
     <>
       <PageHeader
-        title="Concept comparison"
-        lead="Candidate cooling approaches. Record what is known, leave performance values blank until a calculation or source supports them, then score and explain your selection."
+        title="Concept studio"
+        lead="Candidate cooling architectures, including thermoelectric and hybrid options, scored in a weighted decision matrix. Record what is known, leave performance values blank until a calculation or source supports them, then score and explain your selection."
       />
 
       <Section title="Candidates">
