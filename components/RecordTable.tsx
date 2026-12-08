@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-export type FieldType = "text" | "textarea" | "number" | "select" | "date" | "url" | "checkbox";
+export type FieldType = "text" | "textarea" | "number" | "select" | "date" | "time" | "url" | "checkbox" | "strings";
 
 export interface FieldDef<T> {
   key: keyof T & string;
@@ -17,6 +17,12 @@ export interface FieldDef<T> {
   unit?: string;
   min?: number;
   max?: number;
+  /** Shown in the dialog but never written back. */
+  readOnly?: boolean;
+  /** Table column only; not shown in the edit dialog. */
+  columnOnly?: boolean;
+  /** Number fields: whole numbers only. */
+  integer?: boolean;
 }
 
 type Draft = Record<string, string | boolean>;
@@ -26,6 +32,7 @@ function toDraft<T>(row: T, fields: FieldDef<T>[]): Draft {
   for (const f of fields) {
     const v = row[f.key] as unknown;
     if (f.type === "checkbox") d[f.key] = Boolean(v);
+    else if (f.type === "strings") d[f.key] = Array.isArray(v) ? v.join(", ") : "";
     else d[f.key] = v === null || v === undefined ? "" : String(v);
   }
   return d;
@@ -36,11 +43,18 @@ function fromDraft<T>(base: T, draft: Draft, fields: FieldDef<T>[]): { row: T; e
   const errors: Record<string, string> = {};
   for (const f of fields) {
     const v = draft[f.key];
+    if (f.readOnly || f.columnOnly) continue;
     if (f.type === "checkbox") {
       out[f.key] = Boolean(v);
       continue;
     }
     const s = String(v ?? "");
+    if (f.type === "strings") {
+      const list = s.split(",").map((x) => x.trim()).filter(Boolean);
+      if (f.required && list.length === 0) errors[f.key] = "Required.";
+      out[f.key] = [...new Set(list)];
+      continue;
+    }
     if (f.type === "number") {
       if (s.trim() === "") {
         if (f.required) errors[f.key] = "Required.";
@@ -48,6 +62,7 @@ function fromDraft<T>(base: T, draft: Draft, fields: FieldDef<T>[]): { row: T; e
       } else {
         const n = Number(s);
         if (!Number.isFinite(n)) errors[f.key] = "Enter a finite number or leave blank.";
+        else if (f.integer && !Number.isInteger(n)) errors[f.key] = "Enter a whole number.";
         else if (f.min !== undefined && n < f.min) errors[f.key] = `Must be at least ${f.min}.`;
         else if (f.max !== undefined && n > f.max) errors[f.key] = `Must be at most ${f.max}.`;
         out[f.key] = n;
@@ -122,7 +137,7 @@ export function RecordTable<T extends { id: string }>({
             {rows.map((r) => (
               <tr key={r.id} className={rowClass?.(r)}>
                 {columns.map((c) => (
-                  <td key={c.key} className={c.type === "number" ? "num" : c.type === "date" ? "nowrap" : undefined}>
+                  <td key={c.key} className={c.type === "number" ? "num" : c.type === "date" || c.type === "time" ? "nowrap" : undefined}>
                     {c.render ? c.render(r) : display(r[c.key])}
                   </td>
                 ))}
@@ -168,6 +183,7 @@ export function RecordTable<T extends { id: string }>({
 function display(v: unknown): ReactNode {
   if (v === null || v === undefined || v === "") return <span className="muted">—</span>;
   if (typeof v === "boolean") return v ? "Yes" : "No";
+  if (Array.isArray(v)) return v.length ? v.join(", ") : <span className="muted">—</span>;
   if (typeof v === "number") return v.toLocaleString("en-US", { maximumFractionDigits: 4 });
   const s = String(v);
   return s.length > 140 ? s.slice(0, 137) + "…" : s;
@@ -175,6 +191,7 @@ function display(v: unknown): ReactNode {
 
 function EditDialog<T>({ title, row, fields, onCancel, onSubmit }: { title: string; row: T; fields: FieldDef<T>[]; onCancel: () => void; onSubmit: (row: T) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  fields = fields.filter((f) => !f.columnOnly);
   const [draft, setDraft] = useState<Draft>(() => toDraft(row, fields));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const base = useId();
@@ -207,7 +224,7 @@ function EditDialog<T>({ title, row, fields, onCancel, onSubmit }: { title: stri
             const id = `${base}-${f.key}`;
             const err = errors[f.key];
             const describedBy = [f.help ? id + "-help" : "", err ? id + "-err" : ""].filter(Boolean).join(" ") || undefined;
-            const common = { id, "aria-describedby": describedBy, "aria-invalid": err ? true : undefined, required: f.required };
+            const common = { id, "aria-describedby": describedBy, "aria-invalid": err ? true : undefined, required: f.required, readOnly: f.readOnly };
             const val = draft[f.key];
             const set = (v: string | boolean) => setDraft((d) => ({ ...d, [f.key]: v }));
             const wide = f.type === "textarea";
@@ -233,8 +250,8 @@ function EditDialog<T>({ title, row, fields, onCancel, onSubmit }: { title: stri
                 ) : f.type === "checkbox" ? null : (
                   <input
                     {...common}
-                    type={f.type === "number" ? "number" : f.type === "date" ? "date" : f.type === "url" ? "url" : "text"}
-                    step={f.type === "number" ? "any" : undefined}
+                    type={f.type === "number" ? "number" : f.type === "date" ? "date" : f.type === "time" ? "time" : f.type === "url" ? "url" : "text"}
+                    step={f.type === "number" ? (f.integer ? "1" : "any") : undefined}
                     inputMode={f.type === "number" ? "decimal" : undefined}
                     value={String(val)}
                     onChange={(e) => set(e.target.value)}

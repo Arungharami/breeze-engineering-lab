@@ -1,6 +1,6 @@
-Subsystem,Part,Manufacturer,Manufacturer part number,Quantity,Unit price,Currency,Line total,Unit mass (g),Unit power (W),Supplier URL,Source date,Assumptions
-Battery,Battery pack (to select),,,1,,,,,,,,Placeholder. Size from electrical budget
-Protection and power conversion,Battery protection / BMS (to select),,,1,,,,,,,,Placeholder.
-Protection and power conversion,DC-DC converter (to select),,,1,,,,,,,,Placeholder. Efficiency feeds the electrical budget
-Controller,Microcontroller board (to select),,,1,,,,,,,,Placeholder.
-Sensors,Temperature sensor (to select),,,1,,,,,,,,Placeholder. Quantity depends on sensing plan
+Subsystem,Part,Manufacturer,Manufacturer part number,Quantity,Unit price,Currency,Price status,Line total,Shipping,Unit mass (g),Unit power (W),Supplier URL,Datasheet URL,Source date,Procurement,Alternatives,Assumptions
+Battery,Battery pack (to select),,,1,,,missing,,,,,,,,not-started,,Placeholder. Size from electrical budget
+Protection and power conversion,Battery protection / BMS (to select),,,1,,,missing,,,,,,,,not-started,,Placeholder.
+Protection and power conversion,DC-DC converter (to select),,,1,,,missing,,,,,,,,not-started,,Placeholder. Efficiency feeds the electrical budget
+Controller,Microcontroller board (to select),,,1,,,missing,,,,,,,,not-started,,Placeholder.
+Sensors,Temperature sensor (to select),,,1,,,missing,,,,,,,,not-started,,Placeholder. Quantity depends on sensing plan

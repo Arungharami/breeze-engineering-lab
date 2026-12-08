@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type ReactNode } from "react";
 import type { Num } from "@/lib/types";
+import { safeHref } from "@/lib/safe-url";
 
 export function PageHeader({ title, lead, actions }: { title: string; lead?: ReactNode; actions?: ReactNode }) {
   return (
@@ -29,7 +30,7 @@ export function Section({ title, id, children, aside }: { title: string; id?: st
   );
 }
 
-export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "teal" | "warn" | "good" | "info" | "muted" }) {
+export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "teal" | "warn" | "good" | "info" | "muted" | "danger" | "sim" }) {
   return <span className={`badge badge-${tone}`}>{children}</span>;
 }
 
@@ -152,4 +153,20 @@ export function Result({ label, value, unit, kind = "estimate" }: { label: strin
       <div className="result-value"><span className="num">{value}</span> <span className="result-unit">{unit}</span></div>
     </div>
   );
+}
+
+/** Marks any figure produced by a model rather than a physical measurement. */
+export function SimBadge({ children = "SIMULATED" }: { children?: ReactNode }) {
+  return <span className="badge badge-sim">{children}</span>;
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <div className="empty-state">{children}</div>;
+}
+
+/** External link that only renders an anchor for http(s) URLs. */
+export function SafeLink({ href, children }: { href: string; children?: ReactNode }) {
+  const safe = safeHref(href);
+  if (!safe) return href ? <span className="muted" title="Not an http(s) link">{href}</span> : <span className="muted">—</span>;
+  return <a href={safe} target="_blank" rel="noopener noreferrer">{children ?? safe}</a>;
 }
