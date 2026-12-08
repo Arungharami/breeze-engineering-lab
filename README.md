@@ -1,5 +1,8 @@
 # BREEZE Engineering Lab
 
+**BREEZE Adaptive Cooling System**: *Intelligent Cooling. Engineered for Extreme Environments.*
+Wearable Thermal Management and Engineering Research Platform. Software release 1.0.0 (software maturity, not design validation).
+
 Engineering research platform for **Arun Kumar Gharami's independent entry** in the BREEZE Engineering Challenge: design a cooling jacket for people who work in extreme heat.
 
 > Independent project. Not affiliated with, sponsored by or endorsed by ThermaLabs. Original branding.
@@ -10,14 +13,19 @@ Engineering research platform for **Arun Kumar Gharami's independent entry** in 
 
 | Group | Page | Purpose |
 |---|---|---|
-| Programme | Mission control | Progress, gate readiness, traceability, evidence, risk, tests and research coverage, all derived from records with the formula shown. Lifecycle pipeline, recommended next actions, pending decisions, open questions |
+| Product | Product overview (`/`) | Public landing page: hero render, engineering problem, interactive anatomy, principles, evidence status from records, project overview |
+| | Product anatomy | Nine subsystem sheets: purpose, assumptions, candidates, interfaces, energy, linked risks, evidence, calculations |
+| | 3D design studio | Parametric conceptual model C1: orbit, pan, zoom, views, exploded view, layers, hotspots, isolation, section cuts, wireframe, material map, heat/electrical/distribution overlays, screenshot, fullscreen, SVG drawings, 2D fallback. Not CAD |
+| | Render gallery | R01–R14 render set with metadata and GLB download. Engine: three.js real-time WebGL (no V-Ray or Cycles available) |
+| | Specifications | Printable specification sheet; unknown values read "Pending official requirements" or "Not yet validated" |
+| | Presentation | Supplementary judge-facing presentation and concept brochure, printable |
+| Programme | Mission control (`/mission`) | Progress, gate readiness, traceability, evidence, risk, tests and research coverage, all derived from records with the formula shown. Lifecycle pipeline, recommended next actions, pending decisions, open questions |
 | | Competition | Application, agreement, NDA and brief status (status only, never their text), public dates, deliverables |
 | | Tasks & roadmap | Kanban (Backlog → Completed) with priority, owner, dependencies and blocked flags; decision gates that need evidence to pass; roadmap; lifecycle stage |
 | | Requirements | Official, assumption, proposed-target and deliverable records with calculation, decision and test links |
 | Research & design | Research centre | Literature library by 12 topics, with findings, limitations and a "metadata verified" flag. Nothing is generated |
 | | Concept studio | Six architectures including thermoelectric and hybrid; weighted decision matrix over ten criteria; selection rationale |
 | | Architecture | Block diagram, subsystem table, six-state control plan |
-| | 3D studio | three.js conceptual layout: front/back/side views, rotate, zoom, exploded view, layers, labels, fullscreen, 2D fallback. Not dimensionally validated |
 | Engineering labs | Thermal lab | Cooling demand, PCM/ice storage, liquid transport, heat rejection, convection, layered conduction, evaporation (Magnus, VPD, dew point), thermoelectric module. Formulas, stepwise working, warnings, sensitivity charts |
 | | Electrical lab | Component loads with per-component duty, runtime, battery Ah, mass, current and C-rate, protection notes, sensitivity charts. Converter loss applied once |
 | | Control simulator | OFF, MANUAL, AUTO, ECO, FAULT, EMERGENCY SHUTDOWN. Virtual panel, simulated sensors, latching E-stop, event log |
@@ -27,7 +35,7 @@ Engineering research platform for **Arun Kumar Gharami's independent entry** in 
 | | Risk & FMEA | Hazards, failure modes, S/O/D ratings (whole numbers 1–10), RPN, residual risk, severity × occurrence matrix |
 | | Verification | Traceability matrix (requirement → calculation → decision → tests → evidence) and test plans. Evidence levels kept separate: proposed, calculated, simulated, bench-tested, validated |
 | Record & submit | Design diary | Timestamped entries (objective, research, decision, calculations, observations, evidence, problems, changes, next actions); search, date filter, Markdown, JSON, print. Samples labelled |
-| | Submission centre | Readiness checklist, deliverables, executive and design summaries, construction plan, limitations, all exports |
+| | Submission centre | Readiness for gate G0 and each of the five deliverables, derived from records (samples, placeholders and an empty diary never count), contents map, executive and design summaries, construction plan, limitations, all exports |
 | | Report | Full report (executive summary → appendices) rendered from the same Markdown as the download; print to PDF |
 | | Data & privacy | Storage status, JSON backup and validated restore, public-safe redacted export, reset, access model |
 
@@ -52,6 +60,7 @@ npm run test:py        # Python reference cases (calculations/)
 npm run build
 npm run test:e2e       # Playwright + axe; builds must exist (run npm run build first)
 npm run seed:csv       # regenerate data/*.csv from lib/seed.ts
+npm run render:assets  # after npm run build: re-render R01–R14 and the GLB (docs/rendering/render-pipeline.md)
 ```
 
 `npm run test:e2e` starts `next start` on port 3217 (override with `E2E_PORT`). Locally it uses the installed Microsoft Edge; set `PW_CHANNEL=""` and run `npx playwright install chromium` to use Playwright's Chromium instead.
@@ -100,6 +109,14 @@ Never commit the official brief, NDA, entry agreement, application records, cred
 - https://thermalabs.io/challenge/rules/ (Rev E, 22 Oct 2026, when checked)
 
 Public information was last checked on 2026-12-06. Organizer dates and rules can change.
+
+## Design and visual assets
+
+- Design note: [docs/design/industrial-design.md](docs/design/industrial-design.md)
+- Asset provenance: [docs/design/asset-provenance.md](docs/design/asset-provenance.md)
+- Render pipeline and manifest: [docs/rendering/render-pipeline.md](docs/rendering/render-pipeline.md), [docs/rendering/render-manifest.md](docs/rendering/render-manifest.md)
+
+Renders are three.js real-time images of an illustrative model, not photographs, not V-Ray or Cycles output, and not images of a built prototype. 3840×2160 masters stay outside the repository.
 
 ## Status of results
 

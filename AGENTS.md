@@ -9,3 +9,5 @@
 - Do not claim safety certification or standards compliance. Hardware protection must not depend on firmware or AI.
 - Do not enable shared cloud storage or authentication without the owner's authorisation (see docs/architecture-proposal-auth.md).
 - Work on a feature branch and open a pull request. Never merge to `main` automatically.
+- The jacket geometry lives in `lib/product.ts` and `lib/jacket-model.ts`. After changing it, run `npm run build && npm run render:assets` and commit the updated `public/renders/`, `public/models/` and manifest. Never label a three.js render as V-Ray or Cycles, and never add a placeholder image for a view that was not rendered.
+- Submission readiness comes from `lib/readiness.ts`. Sample, illustrative or placeholder records must never satisfy a check.
