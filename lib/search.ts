@@ -15,7 +15,7 @@ export function buildIndex(ws: Workspace): SearchItem[] {
   ws.tests.forEach((t) => push("Test", `${t.testId} ${t.title}`, t.kind, "/verification"));
   ws.tasks.forEach((t) => push("Task", t.title, t.stage, "/board"));
   ws.diary.forEach((d) => push("Diary", `${d.date} ${d.title}`, d.question, "/diary"));
-  ws.questions.forEach((q) => push("Question", q.question, q.area, "/"));
+  ws.questions.forEach((q) => push("Question", q.question, q.area, "/mission"));
   ws.subsystems.forEach((s) => push("Subsystem", s.name, s.role, "/architecture"));
   ws.scenarios.forEach((s) => push("Scenario", s.name, s.mode, "/twin"));
   return out;

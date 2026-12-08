@@ -124,6 +124,25 @@ Any fault → FAULT (output 0); acknowledge only after faults clear → MANUAL
 Battery temperature ≥ shutdown → EMERGENCY SHUTDOWN (latched)
 AUTO and charge ≤ ECO threshold → ECO`}</div>
       </Section>
+
+      <Section title="Protection layers: software control versus independent hardware" aside={<Badge tone="warn">Proposed</Badge>}>
+        <div className="layers-diagram" role="list" aria-label="Protection layers from outermost to innermost">
+          <div className="layer layer-hw" role="listitem">
+            <div className="layer-title">Layer 1. Independent hardware protection</div>
+            <p className="small">Battery protection circuit (over- and under-voltage, overcurrent, short circuit, over-temperature), main fuse, thermal cut-out on heat-producing parts, manual power disconnect.</p>
+            <p className="small"><strong>Acts without firmware or AI.</strong> Disconnects power even if the controller has crashed. Not modelled in this simulator.</p>
+          </div>
+          <div className="layer layer-fw" role="listitem">
+            <div className="layer-title">Layer 2. Firmware state machine (simulated above)</div>
+            <p className="small">FAULT and latched EMERGENCY SHUTDOWN, threshold checks, sensor-plausibility checks, manual override and event log. Reduces exposure to hazards but is never the only barrier.</p>
+          </div>
+          <div className="layer layer-ai" role="listitem">
+            <div className="layer-title">Layer 3. Optional adaptive control (not implemented)</div>
+            <p className="small">TinyML or adaptive tuning could adjust comfort and energy use if measured data shows a benefit. It may only request cooling levels within Layer 2 limits and can never override Layer 1 or Layer 2.</p>
+          </div>
+        </div>
+        <p className="notes">Safety-critical decisions never depend on AI. Hardware ratings are pending component selection; no certification or standards compliance is claimed.</p>
+      </Section>
     </>
   );
 }

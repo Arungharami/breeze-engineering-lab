@@ -7,6 +7,8 @@ import { useWorkspace } from "./WorkspaceProvider";
 import { CommandPalette } from "./CommandPalette";
 import { NAV_GROUPS } from "./nav";
 import { downloadText, stamp } from "@/lib/download";
+import { BrandMark } from "./Brand";
+import { PRODUCT } from "@/lib/product";
 
 type Theme = "light" | "dark";
 
@@ -48,15 +50,18 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  if (pathname === "/render") return <>{children}</>;
+  if (pathname === "/") return <PublicShell theme={theme} toggleTheme={toggleTheme}>{children}</PublicShell>;
+
   return (
     <div className={`app ${collapsed ? "collapsed" : ""}`}>
       <a className="skip-link" href="#main">Skip to content</a>
       <aside id="sidebar" className={`sidebar no-print ${open ? "open" : ""}`} aria-label="Sidebar">
         <div className="brand">
-          <svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="7" fill="#132a4d" /><path d="M7 12c4-3 7 3 11 0s5-2 7-1M7 18c4-3 7 3 11 0s5-2 7-1M7 24c4-3 7 3 11 0" fill="none" stroke="#8fc6f2" strokeWidth="2.2" strokeLinecap="round" /></svg>
+          <BrandMark />
           <div>
             <div className="brand-name">BREEZE Engineering Lab</div>
-            <div className="brand-sub">Independent research platform</div>
+            <div className="brand-sub">Wearable thermal management research</div>
           </div>
         </div>
         <nav aria-label="Workspace sections">
@@ -142,6 +147,45 @@ export function Shell({ children }: { children: ReactNode }) {
         </main>
       </div>
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
+    </div>
+  );
+}
+
+const PUBLIC_LINKS = [
+  { href: "/anatomy", label: "Anatomy" },
+  { href: "/studio", label: "3D studio" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/specifications", label: "Specifications" },
+  { href: "/presentation", label: "Presentation" },
+];
+
+function PublicShell({ children, theme, toggleTheme }: { children: ReactNode; theme: Theme; toggleTheme: () => void }) {
+  return (
+    <div className="public">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <header className="public-header">
+        <Link href="/" className="public-brand">
+          <BrandMark size={30} />
+          <span><span className="public-brand-name">BREEZE</span><span className="public-brand-sub">Adaptive Cooling System</span></span>
+        </Link>
+        <nav aria-label="Product" className="public-nav">
+          <ul>
+            {PUBLIC_LINKS.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}
+          </ul>
+        </nav>
+        <div className="public-actions">
+          <button className="btn btn-small" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>{theme === "dark" ? "Light" : "Dark"}</button>
+          <Link href="/mission" className="btn btn-small btn-primary">Engineering lab</Link>
+        </div>
+      </header>
+      <main id="main" tabIndex={-1}>{children}</main>
+      <footer className="public-footer">
+        <div>
+          <strong>{PRODUCT.platform}</strong>, {PRODUCT.subtitle.toLowerCase()}. Software release {PRODUCT.release}. Project lead: {PRODUCT.lead}.
+        </div>
+        <div>{PRODUCT.disclaimer} Conceptual design: nothing on this site is a validated product, a safety certification or a claim of standards compliance.</div>
+        <div><a href={PRODUCT.repo} rel="noopener noreferrer">Source code on GitHub</a></div>
+      </footer>
     </div>
   );
 }

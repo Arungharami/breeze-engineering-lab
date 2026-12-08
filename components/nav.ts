@@ -1,9 +1,20 @@
 // Navigation structure shared by the shell and the command palette.
 export const NAV_GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
   {
+    title: "Product",
+    items: [
+      { href: "/", label: "Product overview" },
+      { href: "/anatomy", label: "Product anatomy" },
+      { href: "/studio", label: "3D design studio" },
+      { href: "/gallery", label: "Render gallery" },
+      { href: "/specifications", label: "Specifications" },
+      { href: "/presentation", label: "Presentation" },
+    ],
+  },
+  {
     title: "Programme",
     items: [
-      { href: "/", label: "Mission control" },
+      { href: "/mission", label: "Mission control" },
       { href: "/competition", label: "Competition" },
       { href: "/board", label: "Tasks & roadmap" },
       { href: "/requirements", label: "Requirements" },
@@ -15,7 +26,6 @@ export const NAV_GROUPS: { title: string; items: { href: string; label: string }
       { href: "/research", label: "Research centre" },
       { href: "/concepts", label: "Concept studio" },
       { href: "/architecture", label: "Architecture" },
-      { href: "/studio", label: "3D studio" },
     ],
   },
   {

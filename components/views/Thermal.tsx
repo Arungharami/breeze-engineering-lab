@@ -3,6 +3,7 @@
 import { useWorkspace } from "../WorkspaceProvider";
 import { PageHeader, Section, NumberField, TextField, Errors, Result, Badge } from "../ui";
 import { RecordTable, type FieldDef } from "../RecordTable";
+import { EnergyBalance } from "../EnergyBalance";
 import { LineChart } from "../LineChart";
 import { conductionSeries, convection, coolingDemand, evaporation, heatRejection, linspace, liquidTransport, storageDuration, sweep, thermoelectric } from "@/lib/calc";
 import { fmt } from "@/lib/exports";
@@ -103,6 +104,20 @@ Q_demand = (M − W) + Q_conv + Q_rad − Q_evap`}</div>
             </ul></div>
           </div>
         </div>
+        {br.ok && (
+          <div style={{ marginTop: "1rem" }}>
+            <EnergyBalance
+              terms={[
+                { label: "Metabolic heat (M − W)", value: (bl.metabolicW ?? 0) - (bl.externalWorkW ?? 0) },
+                { label: "Convection from air", value: br.value.convectiveGainW },
+                { label: "Radiant gain", value: bl.radiantW ?? 0 },
+                { label: "Evaporative loss", value: -(bl.evaporativeLossW ?? 0) },
+              ]}
+              total={br.value.demandW}
+              totalLabel="Cooling demand"
+            />
+          </div>
+        )}
         {demandSweep.length > 0 && (
           <div style={{ marginTop: "1rem" }}>
             <LineChart title="Sensitivity: cooling demand vs ambient temperature" series={[{ name: "Demand", points: demandSweep }]} xLabel="Ambient temperature" xUnit="°C" yLabel="Cooling demand" yUnit="W" markerX={bl.ambientC ?? undefined} markerLabel="current" note="Other inputs held at the values above." />
