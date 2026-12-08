@@ -4,6 +4,22 @@ Results of commands actually run. A check is listed as passed only if it ran and
 
 Environment: Windows 11, Node.js 26.4, Python 3, Microsoft Edge (Playwright channel `msedge`). Date: 2026-12-07.
 
+## 1.2.0 (branch `feature/competition-final-submission`, 2026-12-08, local run)
+
+| Check | Result |
+|---|---|
+| `npm ci` | Passed, 0 vulnerabilities |
+| `npm run typecheck` | Passed |
+| `npm test` | 74 of 74 passed (adds v3→v4 migration, abstract labelling, software-diary exclusion, Markdown converter, XLSX writer and end-to-end export tests) |
+| `npm run test:py` | 17 of 17 passed |
+| `npm run build` | Passed, 29 routes |
+| `npm run test:e2e` | 131 of 131 passed |
+| `npm run export:submission` (seed) | 42 files, 4 PDFs (A4: 14, 4, 3, 3 pages), XLSX; status blocked, 3 of 30 |
+
+PDF pages were rasterised with PyMuPDF and reviewed by eye; table word-splitting, a doubled section number and a truncated DOI link were found and fixed. The XLSX passed a ZIP integrity check and XML parsing; it has **not** been opened in Excel or LibreOffice (neither is installed), so its formula results are unverified.
+
+Studio flakiness: the CI timeout did not reproduce locally under software WebGL with 6× CPU throttling, on either the old or the new code. Idle CPU in the GPU process was measured instead: about 14.1 CPU-seconds per second with the old continuous render loop and about 0.01 with render on demand. The fix addresses that load. A single green CI run does not prove the flake is gone.
+
 ## 1.1.0 (branch `feature/final-engineering-submission`, 2026-12-07, local run)
 
 | Check | Result |

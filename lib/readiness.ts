@@ -31,7 +31,8 @@ function d(id: DeliverableId, title: string, checks: Check[]): DeliverableReadin
 }
 
 export function readiness(ws: Workspace): Readiness {
-  const real = ws.diary.filter((e) => !e.sample);
+  // Only genuine engineering entries count: samples and software-platform entries never do.
+  const real = ws.diary.filter((e) => !e.sample && e.activity === "engineering");
   const officialReqs = ws.requirements.filter((r) => r.kind === "official");
   const bom = componentTotals(ws.components);
   const t = ws.thermal;
@@ -75,7 +76,7 @@ export function readiness(ws: Workspace): Readiness {
       { label: "Proposed verification procedures written", ok: ws.tests.some((x) => ["integration", "acceptance", "electrical-bench", "thermal-bench"].includes(x.kind) && x.procedure.trim().length >= 40), href: "/verification" },
     ]),
     d("diary", "Engineering design diary", [
-      { label: "At least three real dated entries", ok: real.filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.date)).length >= 3, href: "/diary", detail: `${real.length} real entr${real.length === 1 ? "y" : "ies"}` },
+      { label: "At least three real dated entries", ok: real.filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.date)).length >= 3, href: "/diary", detail: `${real.length} real engineering entr${real.length === 1 ? "y" : "ies"}; software-platform entries do not count` },
       { label: "Entries record alternatives and decisions", ok: real.some((e) => e.alternatives.trim() && e.decision.trim()), href: "/diary" },
       { label: "Entries record calculations or evidence", ok: real.some((e) => e.calculations.trim() || e.evidence.trim()), href: "/diary" },
       { label: "No sample entries left", ok: ws.diary.every((e) => !e.sample), href: "/diary" },

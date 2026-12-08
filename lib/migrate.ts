@@ -2,7 +2,7 @@
 // User records are preserved; new collections come from the seed.
 
 import { createSeedWorkspace } from "./seed.ts";
-import { VERIFIED_REFERENCES } from "./references.ts";
+import { VERIFIED_REFERENCES, ABSTRACT_REVIEWS, REFERENCES_WITH_ABSTRACTS } from "./references.ts";
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -16,7 +16,36 @@ export function migrateToLatest(raw: unknown): unknown {
   let w = raw;
   if (isObj(w) && w.schemaVersion === 1) w = v1ToV2(w);
   if (isObj(w) && w.schemaVersion === 2) w = v2ToV3(w);
+  if (isObj(w) && w.schemaVersion === 3) w = v3ToV4(w);
   return w;
+}
+
+/** Diary ids of the seeded software-platform entries (2026-12-06 and 2026-12-07). */
+const SOFTWARE_DIARY_IDS = new Set(["d-setup", "d-platform"]);
+
+/**
+ * v3 → v4: diary entries gain `activity`. The two seeded platform entries become "software";
+ * every other entry (the user's own) stays "engineering". Abstract notes are added to the
+ * verified references only where the user's fields are still blank.
+ */
+function v3ToV4(raw: Obj): Obj {
+  const fill = new Map(REFERENCES_WITH_ABSTRACTS.map((r) => [r.id, r]));
+  const research = arr(raw.research).map((r) => {
+    const id = String(r.id);
+    const src = ABSTRACT_REVIEWS[id] ? fill.get(id) : undefined;
+    if (!src) return r;
+    const blank = (k: string) => typeof r[k] !== "string" || !(r[k] as string).trim();
+    const out: Obj = { ...r };
+    for (const k of ["keyFindings", "methodology", "conditions", "parameters", "limitations"] as const) if (blank(k)) out[k] = src[k];
+    if (blank("keyFindings") || r.verifiedNote === VERIFIED_REFERENCES.find((x) => x.id === id)?.verifiedNote) out.verifiedNote = src.verifiedNote;
+    return out;
+  });
+  return {
+    ...raw,
+    schemaVersion: 4,
+    research,
+    diary: arr(raw.diary).map((d) => ({ activity: SOFTWARE_DIARY_IDS.has(String(d.id)) ? "software" : "engineering", ...d })),
+  };
 }
 
 /**
@@ -32,7 +61,7 @@ function v2ToV3(raw: Obj): Obj {
     ...raw,
     schemaVersion: 3,
     competition: { aiScopeStatus: "not-confirmed", ipTermsStatus: "not-reviewed", submissionMethodStatus: "not-confirmed", ...comp },
-    research: [...research, ...VERIFIED_REFERENCES.filter((r) => !have.has(r.id))],
+    research: [...research, ...VERIFIED_REFERENCES.filter((r) => !have.has(r.id))], // abstract notes follow in v3 → v4
   };
 }
 

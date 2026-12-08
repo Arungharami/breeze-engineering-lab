@@ -1,6 +1,23 @@
 # Release notes
 
-## 1.1.0: Engineering Submission Readiness (branch `feature/final-engineering-submission`, unreleased)
+## 1.2.0: Submission package and research evidence (branch `feature/competition-final-submission`, unreleased)
+
+The permission gate is still not met, so this release contains preparation only: no architecture, scores, parts or geometry changes.
+
+### Added
+- Submission export produces `01_…pdf`, `02_…pdf`, `04_…pdf`, `05_…pdf` (cover, contents, numbered sections and tables, page numbers, status stamp; A4 or Letter) and `03_BREEZE_Bill_of_Materials.xlsx` (line-total formulas, SUMIF subsystem and currency totals), plus requirements coverage, confidentiality review, final checklist, document revisions and a SHA-256 inventory. No new dependencies.
+- Commercial benchmark: CompCooler Racing Driver Liquid Cooling Unit PRO and RINI/TacMed PCS Vest, verified from the makers' own pages on 2026-12-08, with comparability notes.
+- Research: abstract-level findings, methods, conditions, parameters and limitations for 12 references from PubMed, labelled "Full text not reviewed".
+- Mock judging review against the four public criteria.
+
+### Changed
+- Diary entries have an activity (engineering or software). Only engineering entries count toward readiness and the exported diary. Seed readiness: blocked, 3 of 30.
+- 3D studio renders on demand instead of every frame. Measured idle CPU under software WebGL: about 14 CPU-seconds per second in the GPU process before, about 0.01 after.
+
+### Migration
+Schema 3 → 4: the two seeded platform diary entries become "software", other entries "engineering"; abstract notes fill only blank reference fields.
+
+## 1.1.0: Engineering Submission Readiness (merged in PR #4)
 
 Preparation only. The permission gate is not met (no selection, agreement, brief or confirmed AI scope), so no architecture is selected and no competition-specific design work was done.
 

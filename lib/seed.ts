@@ -4,7 +4,7 @@
 // values. No confidential brief content, no invented prices, specs or findings.
 
 import { SCHEMA_VERSION, type Workspace, type Risk, type TestPlan, type Task } from "./types.ts";
-import { VERIFIED_REFERENCES } from "./references.ts";
+import { REFERENCES_WITH_ABSTRACTS } from "./references.ts";
 
 export const PENDING = "Pending official brief";
 export const SIM_PLACEHOLDER = "SIMULATION PLACEHOLDER. Not a safety limit. Replace with cited limits from the brief or a standard.";
@@ -120,7 +120,7 @@ export function createSeedWorkspace(now = new Date().toISOString()): Workspace {
         doiOrUrl: "https://thermalabs.io/challenge/", keyFindings: "Challenge purpose and timeline overview.", limitations: "Homepage wording on application dates conflicts with the rules page.", methodology: "", parameters: "", conditions: "",
         relevance: "Context for the challenge.", status: "reviewed", metadataVerified: true, verifiedNote: "Page read on 2026-12-06.",
       },
-      ...VERIFIED_REFERENCES,
+      ...REFERENCES_WITH_ABSTRACTS,
     ],
     concepts: [
       concept("c-air", "Airflow-based cooling", "Fans move ambient air across the skin or through a spacer layer to increase convective and evaporative heat loss from the body.", "Body heat leaves by convection to moving air, plus evaporation of sweat. Heat goes straight to the surrounding air.", "Works only while ambient air is cooler than skin. Above skin temperature the airflow adds heat by convection. Evaporation of sweat weakens as humidity rises.", "Fan power only. Value to be sourced from datasheets."),
@@ -228,14 +228,14 @@ export function createSeedWorkspace(now = new Date().toISOString()): Workspace {
       scenario("sc-demo-2", "DEMO: same shift, ECO", 40, 20, 240, 150, 10, 34, 250, 2.0, 3, 300, 0.8, 0.9, null, "ECO"),
     ],
     diary: [
-      diary("d-setup", "2026-12-06", "Workspace set up and public rules recorded", "What is publicly known before selection, and what must wait for the brief?",
+      { ...diary("d-setup", "2026-12-06", "Workspace set up and public rules recorded", "What is publicly known before selection, and what must wait for the brief?",
         "Organizer public pages: " + HOME + "; " + RULES, "Start sizing with guessed targets, or keep targets blank until the brief arrives.",
         "Keep all performance targets marked 'Pending official brief'. Record only public facts and labelled assumptions.",
-        "Five deliverables, the judging criteria and the public dates are recorded as editable items.", "After selection: enter official targets in a private copy, then score the concepts."),
-      diary("d-platform", "2026-12-07", "Workspace extended to a full engineering platform", "Which tools are needed to carry the design from requirements to submission?",
+        "Five deliverables, the judging criteria and the public dates are recorded as editable items.", "After selection: enter official targets in a private copy, then score the concepts."), activity: "software" },
+      { ...diary("d-platform", "2026-12-07", "Workspace extended to a full engineering platform", "Which tools are needed to carry the design from requirements to submission?",
         "Public rules (judging: maths, safety, cleverness, realistic build).", "Keep a minimal tracker, or add traceability, FMEA, control simulation and a conceptual digital twin.",
         "Add research library, FMEA, test traceability, control simulator, conceptual digital twin and 3D concept view. All demo values are labelled.",
-        "Tools built and tested; none of their outputs is validated against hardware.", "Populate the research library; rate risks once the architecture is chosen."),
+        "Tools built and tested; none of their outputs is validated against hardware.", "Populate the research library; rate risks once the architecture is chosen."), activity: "software" },
       { ...diary("d-sample-1", "2026-12-07", "SAMPLE: How to write a decision entry", "SAMPLE. Should the liquid loop reject heat with a radiator or store it in a reservoir?",
         "SAMPLE. Brief ambient target (pending); radiator datasheet (link); PCM latent heat (cited).", "SAMPLE. Radiator and fan; ice reservoir; PCM reservoir.",
         "SAMPLE. Not decided. This entry shows the format only.", "SAMPLE. Record what happened, including failures.", "SAMPLE. Delete this entry before submission."), sample: true },
@@ -317,5 +317,5 @@ function scenario(
 }
 
 function diary(id: string, date: string, title: string, question: string, inputs: string, alternatives: string, decision: string, result: string, nextAction: string) {
-  return { id, date, time: "", title, question, inputs, alternatives, decision, calculations: "", result, evidence: "", problems: "", changes: "", nextAction, sample: false };
+  return { id, date, time: "", title, question, inputs, alternatives, decision, calculations: "", result, evidence: "", problems: "", changes: "", nextAction, sample: false, activity: "engineering" as const };
 }

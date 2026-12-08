@@ -105,3 +105,118 @@ export const VERIFIED_REFERENCES: ResearchRecord[] = [
     "Candidate standard for battery-pack safety. Recorded for awareness only: no compliance is claimed, and buying certified cells or packs is the realistic route.",
     "Webstore page title confirmed on 2026-12-07 (\"IEC 62133-2:2017 | IEC\"). Standard text not purchased or read; check whether an amendment or newer edition applies."),
 ];
+
+/**
+ * Notes taken from the PubMed abstracts, read on 2026-12-08. Abstract only: the full
+ * texts have not been reviewed, so methods and numbers here are as the abstract states
+ * them and may omit conditions. Records without a PubMed abstract are not listed.
+ */
+export interface AbstractReview { pmid: string; keyFindings: string; methodology: string; conditions: string; parameters: string; limitations: string }
+
+const ABSTRACT = (pmid: string) => `From the PubMed abstract (PMID ${pmid}), read 2026-12-08. Full text not reviewed.`;
+
+export const ABSTRACT_REVIEWS: Record<string, AbstractReview> = {
+  "res-flouris-2018": {
+    pmid: "30526938",
+    keyFindings: "111 studies (30 countries, more than 40 occupations) analysed. Working one shift under heat stress (WBGT above 22.0 or 24.8 °C depending on work intensity) made occupational heat strain 4.01 times more likely (95% CI 2.45–6.58) than thermoneutral work and raised core temperature by 0.7 °C (0.4–1.0). 35% (31–39) of workers experienced heat strain during or at the end of a shift under heat stress; 30% (21–39) reported productivity losses; 15% (11–19) of those regularly working under heat stress had kidney disease or acute kidney injury.",
+    methodology: "Systematic review and six random-effects meta-analyses (PRISMA; PROSPERO CRD42017083271). Studies using simulations or models instead of measurements were excluded.",
+    conditions: "Field and laboratory studies across labour environments; heat stress defined with international health and safety guidelines and standards.",
+    parameters: "WBGT thresholds 22.0 / 24.8 °C (by work intensity); core temperature rise 0.7 °C; odds ratio 4.01.",
+    limitations: "Abstract reports large heterogeneity; GRADE confidence moderate for most results and very low for average core temperature and urine specific gravity (industry-funded studies).",
+  },
+  "res-ioannou-2022": {
+    pmid: "35655665",
+    keyFindings: "Meta-analysis of 38 field studies (2,409 outdoor workers, 41 jobs, 21 countries): occupational heat stress was associated with higher core (r = 0.44) and skin (r = 0.44) temperature, heart rate (r = 0.38) and urine specific gravity (r = 0.13), and lower capacity for manual labour (r = −0.82). Lists ventilated garments among complementary protective measures.",
+    methodology: "Comprehensive review with meta-analysis of published field data, plus projections of work capacity and metabolic rate for 2030.",
+    conditions: "Outdoor work in field settings.",
+    parameters: "Correlation coefficients as listed; all p < 0.05 per the abstract.",
+    limitations: "Correlational field data; projections depend on climate scenarios.",
+  },
+  "res-cramer-jay-2016": {
+    pmid: "26971392",
+    keyFindings: "Review: dry (mainly convection and radiation) and evaporative heat loss are ultimately governed by the properties of the skin and the environment; the cumulative imbalance between heat production and dissipation is stored as body heat, and the resulting core temperature change depends on body mass, surface area and tissue composition (thermal inertia).",
+    methodology: "Narrative review of human energy exchange principles.",
+    conditions: "Exercise and environmental heat stress.",
+    parameters: "None quantified in the abstract.",
+    limitations: "Review; no new data.",
+  },
+  "res-kenny-jay-2013": {
+    pmid: "24265242",
+    keyFindings: "Review: concurrent measurement of total heat produced and total heat dissipated (calorimetry) is generally accepted as the most accurate way to obtain the change in body heat content; thermometry is often used when calorimetry is unavailable.",
+    methodology: "Review of heat exchange, thermometry and calorimetry.",
+    conditions: "Progressive increases in environmental heat load and metabolic rate during exercise.",
+    parameters: "None quantified in the abstract.",
+    limitations: "Review; relevant mainly to how any future cooling performance would be measured.",
+  },
+  "res-bongers-2015": {
+    pmid: "24747298",
+    keyFindings: "28 trials (20 precooling, 8 percooling) in the heat (> 30 °C): cooling improved exercise performance by 6.7 ± 0.9% overall; percooling +9.9 ± 1.9%. For percooling, the ice vest was the most effective technique (p = 0.02). Core temperature was comparable between conditions in percooling studies.",
+    methodology: "Meta-analysis of controlled trials up to May 2013.",
+    conditions: "Exercise in the heat (> 30 °C); male participants only.",
+    parameters: "Effect sizes 0.40–0.44; finishing core temperature 38.9 vs 39.1 °C (precooling).",
+    limitations: "Men only; sports exercise, not occupational shifts; performance outcome rather than heat-strain safety.",
+  },
+  "res-gao-2010": {
+    pmid: "20432090",
+    keyFindings: "On a thermal manikin, the PCM vest cooling rate rose with the temperature gradient between manikin and PCM melting temperature; a gradient greater than 6 °C is suggested in hot climates. At equal gradient, cooling rate was mainly set by covering area; duration depended on PCM mass and latent heat.",
+    methodology: "Thermal manikin in a climatic chamber.",
+    conditions: "PCM melting temperatures 24, 28 and 32 °C; manikin temperatures 34 and 38 °C; varied mass and covering area.",
+    parameters: "Recommended temperature gradient > 6 °C.",
+    limitations: "Manikin, not human subjects.",
+  },
+  "res-gao-2011": {
+    pmid: "21127896",
+    keyFindings: "PCM vests at 24 °C cooled torso and mean skin temperature more than at 28 °C and reduced peak core temperature during recovery, but neither vest significantly reduced the core temperature rise during exercise. Authors suggest lower melting temperatures (for example 15 °C) and larger covering area.",
+    methodology: "Human trials, three groups (24 °C vest, 28 °C vest, no vest) in fire-fighting clothing and equipment.",
+    conditions: "Treadmill walking at 5 km/h; air 55 °C, 30% RH, vapour pressure 4,725 Pa, air velocity 0.4 m/s.",
+    parameters: "PCM melting temperatures 24 and 28 °C.",
+    limitations: "Small trial under one extreme condition; protective clothing limits transfer to other garments.",
+  },
+  "res-lu-2015": {
+    pmid: "26267508",
+    keyFindings: "Hybrid fan-and-PCM system on a sweating manikin: PCMs added 54–78 min of cooling in hot-humid and 19–39 min in hot-dry conditions; fans greatly increased evaporative heat loss; the hybrid gave continuous cooling over the 3 h test with average whole-body cooling rates of about 111 W (hot-humid) and 315 W (hot-dry).",
+    methodology: "Sweating manikin; four scenarios (fans off, fans on, PCM with fans off, PCM with fans on).",
+    conditions: "Hot humid 34 °C, 75% RH; hot dry 34 °C, 28% RH; 3 h tests.",
+    parameters: "Cooling rates ≈ 111 W and ≈ 315 W; PCM durations 54–78 min and 19–39 min.",
+    limitations: "Manikin results; air temperature 34 °C only.",
+  },
+  "res-song-wang-2016": {
+    pmid: "26457872",
+    keyFindings: "With the hybrid personal cooling system, core temperature, mean skin temperature, heart rate and physiological strain index were significantly lower than without cooling during exercise and recovery (p < 0.05), with better subjective perception.",
+    methodology: "Human trials, 8 subjects, cooling versus control.",
+    conditions: "Air 36 ± 0.5 °C, RH 59 ± 5%, exercise then recovery.",
+    parameters: "None quantified in the abstract beyond significance.",
+    limitations: "Small sample; sports exercise context.",
+  },
+  "res-bartkowiak-2017": {
+    pmid: "27633212",
+    keyFindings: "Active liquid cooling garment with tube system, under-clothing microclimate sensor and portable cooling unit that controls liquid temperature from the microclimate reading. Volunteer tests showed benefits for mean weighted skin temperature, microclimate and subjective assessments, and confirmed the control system worked as intended.",
+    methodology: "Design description and volunteer tests in a climatic chamber.",
+    conditions: "30 °C, 40% RH, air movement 0.4 m/s.",
+    parameters: "None quantified in the abstract.",
+    limitations: "Moderate test conditions (30 °C); abstract gives no cooling power, mass or runtime.",
+  },
+  "res-hong-2019": {
+    pmid: "31114803",
+    keyFindings: "Flexible wearable thermoelectric device delivering more than 10 °C cooling effect with COP > 1.5 and long-term active cooling, using double elastomer layers and rigid high-ZT thermoelectric pillars.",
+    methodology: "Device design and laboratory characterisation.",
+    conditions: "Not stated in the abstract.",
+    parameters: "Cooling effect > 10 °C; COP > 1.5.",
+    limitations: "Abstract does not state the heat load, area or ambient behind the COP; device-level, not a full garment.",
+  },
+  "res-dabrowska-2025": {
+    pmid: "39942299",
+    keyFindings: "Six flexible thermoelectric modules tested on a skin model in a microclimate chamber. Best module (85 × 68 × 6 mm): maximum cold-side heat flow 1.39 W at 0.35 W electrical input; other modules would need two to five units for similar values.",
+    methodology: "Laboratory comparison using a skin model; heat flow and electrical parameters measured to compute COP.",
+    conditions: "Microclimate chamber; conditions beyond this not stated in the abstract.",
+    parameters: "1.39 W heat flow at 0.35 W input for an 85 × 68 mm module.",
+    limitations: "Watt-level heat flow per module; whole-garment cooling would need many modules and hot-side rejection.",
+  },
+};
+
+/** References with abstract notes merged in (used by the seed). */
+export const REFERENCES_WITH_ABSTRACTS: ResearchRecord[] = VERIFIED_REFERENCES.map((r) => {
+  const a = ABSTRACT_REVIEWS[r.id];
+  if (!a) return r;
+  return { ...r, keyFindings: a.keyFindings, methodology: a.methodology, conditions: a.conditions, parameters: a.parameters, limitations: a.limitations, verifiedNote: `${r.verifiedNote.replace(" Content not yet read or reviewed.", "")} ${ABSTRACT(a.pmid)}` };
+});

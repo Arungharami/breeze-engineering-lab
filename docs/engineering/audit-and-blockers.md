@@ -1,4 +1,17 @@
-# Release 1.1 audit and competition blockers
+# Audit and competition blockers
+
+## Update 2026-12-08 (release 1.2)
+
+- PRs #1–#4 merged; production on `ea46ee4` (1.1.0).
+- Public rules re-read on 2026-12-08 (Rev E). The only AI statement covers the application ("You can use AI to check your spelling or translate, but please don't let it think for you"). The design-round AI policy is in the entry agreement, which is not yet available. The permission gate stays **blocked**.
+- Benchmark: both products the organizer names were verified on the makers' own pages (docs/research/benchmark.md).
+- Research: 12 of the 22 references now carry abstract-level notes from PubMed (labelled abstract-only). 10 have no PubMed abstract and remain unread.
+- Diary: entries now carry an activity (engineering or software). The two seeded platform entries are software and no longer satisfy diary checks. Seed readiness: blocked, 3 of 30.
+- Exporter: PDFs, a formula-based XLSX, requirements coverage, a confidentiality review and a final checklist.
+- 3D studio: renders on demand (fixes CPU saturation under software WebGL that made a CI test flaky).
+- Mock judging review: docs/engineering/mock-judging-review.md.
+
+# Release 1.1 audit
 
 Audit date: 2026-12-07. Baseline: `main` at `8f5f005` (merge of PR #3, release 1.0.0).
 

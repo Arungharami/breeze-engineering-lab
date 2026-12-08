@@ -16,6 +16,8 @@ interface StudioApi {
   model: JacketModel;
   setSection(m: SectionMode): void;
   setExploded(on: boolean): void;
+  setAnimating(on: boolean): void;
+  invalidate(): void;
   screenshot(): Promise<Blob | null>;
 }
 
@@ -89,10 +91,17 @@ export function Studio() {
           const VIEWS: Record<View, [number, number, number]> = {
             front: [0, 0.02, 1.9], rear: [0, 0.02, -1.9], left: [1.9, 0.02, 0], right: [-1.9, 0.02, 0], iso: [1.05, 0.42, 1.5],
           };
+          // Render on demand: a frame is drawn only when something changed. Continuous redraws
+          // starve input handling on software (CPU) WebGL and waste battery on real devices.
+          let dirty = true;
+          let animating = false; // the flow overlay animates its particles
+          const invalidate = () => { dirty = true; };
+          controls.addEventListener("change", invalidate);
           const setView = (v: View) => {
             camera.position.set(...VIEWS[v]);
             controls.target.set(0, 0.01, 0);
             controls.update();
+            invalidate();
           };
           setView("iso");
 
@@ -103,6 +112,7 @@ export function Studio() {
             el.style.height = h + "px";
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
+            invalidate();
           };
           const ro = new ResizeObserver(resize);
           ro.observe(host);
@@ -146,10 +156,17 @@ export function Studio() {
           const frame = (now: number) => {
             const dt = Math.min(0.1, (now - last) / 1000);
             last = now;
-            explode += reduced ? explodeTarget - explode : (explodeTarget - explode) * Math.min(1, dt * 6);
-            model.setExplode(explode);
-            if (!reduced) model.animate(dt);
-            controls.update();
+            const settling = Math.abs(explodeTarget - explode) > 1e-4;
+            if (settling) {
+              explode = reduced ? explodeTarget : explode + (explodeTarget - explode) * Math.min(1, dt * 6);
+              if (Math.abs(explodeTarget - explode) <= 1e-4) explode = explodeTarget;
+              model.setExplode(explode);
+              dirty = true;
+            }
+            if (animating && !reduced) { model.animate(dt); dirty = true; }
+            controls.update(); // applies damping; emits "change" while the camera moves
+            if (!dirty) { raf = requestAnimationFrame(frame); return; }
+            dirty = false;
             renderer.render(scene, camera);
             const rect = el.getBoundingClientRect();
             for (const a of anchors) {
@@ -175,13 +192,16 @@ export function Studio() {
             reset: () => { setView("iso"); },
             model,
             setSection: (m) => model.setSection(m === "none" ? null : planes[m]),
-            setExploded: (on) => { explodeTarget = on ? 1 : 0; },
+            setExploded: (on) => { explodeTarget = on ? 1 : 0; invalidate(); },
+            setAnimating: (on) => { animating = on; invalidate(); },
+            invalidate,
             screenshot: () => new Promise((res) => { renderer.render(scene, camera); el.toBlob((b) => res(b), "image/png"); }),
           };
           setMode("3d");
 
           cleanup = () => {
             cancelAnimationFrame(raf);
+            controls.removeEventListener("change", invalidate);
             ro.disconnect();
             el.removeEventListener("pointerdown", onDown);
             el.removeEventListener("pointerup", onUp);
@@ -203,14 +223,18 @@ export function Studio() {
 
   // Push UI state into the scene.
   useEffect(() => { api.current?.setExploded(exploded); }, [exploded, mode]);
-  useEffect(() => { api.current?.model.setWireframe(wireframe); }, [wireframe, mode]);
-  useEffect(() => { api.current?.model.setMaterialMode(materialMode); }, [materialMode, mode]);
-  useEffect(() => { api.current?.setSection(section); }, [section, mode]);
-  useEffect(() => { (Object.keys(overlays) as Overlay[]).forEach((k) => api.current?.model.setOverlay(k, overlays[k])); }, [overlays, mode]);
-  useEffect(() => { (Object.keys(visible) as AssemblyId[]).forEach((k) => api.current?.model.setVisible(k, visible[k])); }, [visible, mode]);
+  useEffect(() => { api.current?.model.setWireframe(wireframe); api.current?.invalidate(); }, [wireframe, mode]);
+  useEffect(() => { api.current?.model.setMaterialMode(materialMode); api.current?.invalidate(); }, [materialMode, mode]);
+  useEffect(() => { api.current?.setSection(section); api.current?.invalidate(); }, [section, mode]);
+  useEffect(() => {
+    (Object.keys(overlays) as Overlay[]).forEach((k) => api.current?.model.setOverlay(k, overlays[k]));
+    api.current?.setAnimating(overlays.flow);
+  }, [overlays, mode]);
+  useEffect(() => { (Object.keys(visible) as AssemblyId[]).forEach((k) => api.current?.model.setVisible(k, visible[k])); api.current?.invalidate(); }, [visible, mode]);
   useEffect(() => {
     const sub = selected ? ANATOMY.find((a) => a.id === selected) : null;
     api.current?.model.setIsolated(isolate && sub ? sub.assemblies : null);
+    api.current?.invalidate();
   }, [selected, isolate, mode]);
 
   const fullscreen = () => {

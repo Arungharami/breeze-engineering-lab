@@ -7,7 +7,7 @@ import type { DiaryEntry } from "../lib/types.ts";
 
 const entry = (over: Partial<DiaryEntry> = {}): DiaryEntry => ({
   id: Math.random().toString(36).slice(2), date: "2026-12-20", time: "10:00", title: "t", question: "q", inputs: "", alternatives: "", decision: "",
-  calculations: "", result: "", evidence: "", problems: "", changes: "", nextAction: "", sample: false, ...over,
+  calculations: "", result: "", evidence: "", problems: "", changes: "", nextAction: "", sample: false, activity: "engineering", ...over,
 });
 
 test("seed workspace is not ready for submission", () => {
@@ -97,4 +97,15 @@ test("a restricted AI scope still blocks; only 'permitted' clears that check", (
   r = readiness(ws);
   assert.equal(r.status, "in-progress"); // permission clear, engineering evidence still missing
   assert.equal(r.ready, false);
+});
+
+test("software-platform diary entries never count as engineering diary entries", () => {
+  const ws = createSeedWorkspace();
+  ws.diary = [entry({ activity: "software", alternatives: "a", decision: "d", calculations: "c" }), entry({ activity: "software" }), entry({ activity: "software" })];
+  const d = readiness(ws).deliverables.find((x) => x.id === "diary")!;
+  assert.equal(d.checks.find((c) => c.label.startsWith("At least three"))!.ok, false);
+  assert.equal(d.checks.find((c) => c.label === "Entries record alternatives and decisions")!.ok, false);
+  // The seed's two dated entries are platform work, so the seed passes no diary evidence check.
+  const seed = readiness(createSeedWorkspace()).deliverables.find((x) => x.id === "diary")!;
+  assert.equal(seed.passed, 0);
 });

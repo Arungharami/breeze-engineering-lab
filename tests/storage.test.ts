@@ -114,7 +114,7 @@ test("v1 workspace migrates to the latest version without losing records", () =>
   const r = loadWorkspace(s);
   assert.equal(r.status.kind, "migrated");
   const w = r.workspace;
-  assert.equal(w.schemaVersion, 3);
+  assert.equal(w.schemaVersion, 4);
   assert.equal(w.competition.aiScopeStatus, "not-confirmed");
   assert.equal(w.requirements.find((x) => x.reqId === "MY-01")?.evidenceLevel, "bench-tested"); // measured → bench-tested
   assert.equal(w.tasks.find((t) => t.id === "t1")?.stage, "completed");
@@ -129,7 +129,7 @@ test("v1 workspace migrates to the latest version without losing records", () =>
 
 const V1_SAMPLE = readFileSync(new URL("./fixtures/v1-workspace.json", import.meta.url), "utf8");
 
-test("v2 workspace migrates to v3: gate statuses unconfirmed, user research kept, verified references added", () => {
+test("v2 workspace migrates to latest: gate statuses unconfirmed, user research kept, verified references added", () => {
   const v2 = JSON.parse(JSON.stringify(createSeedWorkspace())) as Record<string, any>;
   v2.schemaVersion = 2;
   delete v2.competition.aiScopeStatus; delete v2.competition.ipTermsStatus; delete v2.competition.submissionMethodStatus;
@@ -139,7 +139,7 @@ test("v2 workspace migrates to v3: gate statuses unconfirmed, user research kept
   const r = parseWorkspaceText(JSON.stringify(v2));
   assert.ok(r.ok, !r.ok ? r.errors.join("; ") : "");
   const w = r.data;
-  assert.equal(w.schemaVersion, 3);
+  assert.equal(w.schemaVersion, 4);
   assert.equal(w.competition.agreementStatus, "signed");
   assert.equal(w.competition.aiScopeStatus, "not-confirmed");
   assert.equal(w.competition.ipTermsStatus, "not-reviewed");
@@ -147,7 +147,39 @@ test("v2 workspace migrates to v3: gate statuses unconfirmed, user research kept
   const gao = w.research.filter((x) => x.id === "res-gao-2010");
   assert.equal(gao.length, 1);
   assert.equal(gao[0].keyFindings, "MY NOTES");
-  assert.equal(gao[0].methodology, "");
+  assert.match(gao[0].methodology, /manikin/); // blank field filled from the abstract in v3 → v4
   assert.ok(w.research.some((x) => x.id === "res-niosh-2016"));
   assert.equal(new Set(w.research.map((x) => x.id)).size, w.research.length);
+});
+
+test("v3 workspace migrates to v4: platform diary entries become software, user text is never overwritten", () => {
+  const v3 = JSON.parse(JSON.stringify(createSeedWorkspace())) as Record<string, any>;
+  v3.schemaVersion = 3;
+  v3.diary = v3.diary.map((d: Record<string, unknown>) => { const { activity, ...rest } = d; void activity; return rest; });
+  v3.diary.push({ ...v3.diary[0], id: "d-mine", title: "My own entry" });
+  v3.research = v3.research.map((r: Record<string, unknown>) =>
+    r.id === "res-gao-2010" ? { ...r, keyFindings: "MY NOTES", methodology: "" } : r.id === "res-lu-2015" ? { ...r, keyFindings: "", methodology: "", conditions: "", parameters: "", limitations: "" } : r);
+  const r = parseWorkspaceText(JSON.stringify(v3));
+  assert.ok(r.ok, !r.ok ? r.errors.join("; ") : "");
+  const w = r.data;
+  assert.equal(w.schemaVersion, 4);
+  assert.equal(w.diary.find((d) => d.id === "d-setup")!.activity, "software");
+  assert.equal(w.diary.find((d) => d.id === "d-platform")!.activity, "software");
+  assert.equal(w.diary.find((d) => d.id === "d-mine")!.activity, "engineering");
+  const gao = w.research.find((x) => x.id === "res-gao-2010")!;
+  assert.equal(gao.keyFindings, "MY NOTES"); // user text kept
+  assert.match(gao.methodology, /manikin/); // blank field filled from the abstract
+  const lu = w.research.find((x) => x.id === "res-lu-2015")!;
+  assert.match(lu.keyFindings, /111 W/);
+  assert.match(lu.verifiedNote, /PMID 26267508/);
+});
+
+test("abstract notes are labelled abstract-only and every reference keeps verified metadata", async () => {
+  const { REFERENCES_WITH_ABSTRACTS, ABSTRACT_REVIEWS } = await import("../lib/references.ts");
+  for (const r of REFERENCES_WITH_ABSTRACTS) {
+    assert.equal(r.metadataVerified, true);
+    assert.equal(r.status, "to-review"); // abstract reading is not a full review
+    if (ABSTRACT_REVIEWS[r.id]) assert.match(r.verifiedNote, /Full text not reviewed/);
+    else assert.equal(r.keyFindings, "");
+  }
 });
