@@ -64,7 +64,7 @@ test.describe("workflows", () => {
     await page.getByRole("button", { name: "Download backup (JSON)" }).click();
     const file = await (await dl).path();
     const text = readFileSync(file!, "utf8");
-    expect(JSON.parse(text).schemaVersion).toBe(3);
+    expect(JSON.parse(text).schemaVersion).toBe(4);
     await page.getByLabel("Choose a workspace JSON file").setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: Buffer.from(text) });
     await expect(page.getByText("backup.json is valid.")).toBeVisible();
     await page.getByRole("button", { name: "Replace workspace" }).click();

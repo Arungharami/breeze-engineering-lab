@@ -23,6 +23,7 @@ const fields: FieldDef<DiaryEntry>[] = [
   { key: "problems", label: "Problems encountered", type: "textarea" },
   { key: "changes", label: "Design changes", type: "textarea" },
   { key: "nextAction", label: "Next action", type: "textarea", column: true },
+  { key: "activity", label: "Activity", type: "select", column: true, options: [{ value: "engineering", label: "Engineering design work" }, { value: "software", label: "Software platform work" }], help: "Only engineering entries count toward the competition diary." },
   { key: "sample", label: "This is a sample entry (shown with a SAMPLE label in exports)", type: "checkbox" },
 ];
 
@@ -91,7 +92,7 @@ export function Diary() {
             const pad = (n: number) => String(n).padStart(2, "0");
             return {
               id: newId("d"), date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
-              title: "", question: "", inputs: "", alternatives: "", decision: "", calculations: "", result: "", evidence: "", problems: "", changes: "", nextAction: "", sample: false,
+              title: "", question: "", inputs: "", alternatives: "", decision: "", calculations: "", result: "", evidence: "", problems: "", changes: "", nextAction: "", sample: false, activity: "engineering",
             };
           }}
           onSave={(d) => update((w) => ({ ...w, diary: upsert(w.diary, d) }))}

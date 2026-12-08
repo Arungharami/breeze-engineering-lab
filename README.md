@@ -123,7 +123,8 @@ Renders are three.js real-time images of an illustrative model, not photographs,
 
 - Audit, permission gate and exact blockers: [docs/engineering/audit-and-blockers.md](docs/engineering/audit-and-blockers.md)
 - Calculation verification (TypeScript and Python against hand derivations): [docs/engineering/calculation-verification.md](docs/engineering/calculation-verification.md)
-- Commercial benchmark method: [docs/research/benchmark-method.md](docs/research/benchmark-method.md)
+- Commercial benchmark: [docs/research/benchmark.md](docs/research/benchmark.md)
+- Mock judging review: [docs/engineering/mock-judging-review.md](docs/engineering/mock-judging-review.md)
 
 Competition-specific design work stays blocked until the permission gate in /competition passes.
 

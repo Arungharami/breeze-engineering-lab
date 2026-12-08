@@ -2,7 +2,7 @@
 // stored in the browser, exported, validated and imported again.
 // v1 workspaces are migrated by lib/migrate.ts.
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export type Num = number | null; // null = not yet known / left blank on purpose
 
@@ -381,6 +381,7 @@ export interface DiaryEntry {
   changes: string;
   nextAction: string;
   sample: boolean;
+  activity: "engineering" | "software"; // software-platform work never counts toward the competition diary
 }
 
 export interface ConstructionStep {

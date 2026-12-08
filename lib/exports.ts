@@ -118,12 +118,12 @@ export function fmt(n: number | null | undefined, dp = 2): string {
 
 const blank = (s: string) => (s.trim() ? s.trim() : "_Not yet recorded._");
 
-export function diaryMarkdown(ws: Workspace, includeSamples = true): string {
-  const entries = [...ws.diary].filter((d) => includeSamples || !d.sample).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+export function diaryMarkdown(ws: Workspace, includeSamples = true, includeSoftware = true): string {
+  const entries = [...ws.diary].filter((d) => (includeSamples || !d.sample) && (includeSoftware || d.activity === "engineering")).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const out = [`# Design diary — ${ws.meta.projectName}`, "", `Owner: ${ws.meta.owner}. Exported ${new Date().toISOString().slice(0, 10)}.`, ""];
   if (!entries.length) out.push("_No entries._");
   for (const d of entries) {
-    out.push(`## ${d.date}${d.time ? " " + d.time : ""} — ${d.title}${d.sample ? " (SAMPLE ENTRY)" : ""}`, "");
+    out.push(`## ${d.date}${d.time ? " " + d.time : ""} — ${d.title}${d.sample ? " (SAMPLE ENTRY)" : ""}${d.activity === "software" ? " (SOFTWARE PLATFORM, not design work)" : ""}`, "");
     const f: [string, string][] = [
       ["Engineering objective", d.question], ["Research performed / inputs and sources", d.inputs], ["Alternatives", d.alternatives],
       ["Design decisions", d.decision], ["Calculations", d.calculations], ["Observations / result", d.result], ["Evidence", d.evidence],

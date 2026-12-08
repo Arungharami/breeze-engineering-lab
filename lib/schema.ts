@@ -85,6 +85,7 @@ export const SPECS = {
   diary: {
     id: "string", date: "string", time: "string", title: "string", question: "string", inputs: "string", alternatives: "string", decision: "string",
     calculations: "string", result: "string", evidence: "string", problems: "string", changes: "string", nextAction: "string", sample: "boolean",
+    activity: ["engineering", "software"],
   },
   construction: { id: "string", step: "string", description: "string", toolsAndParts: "string", hazards: "string", check: "string" },
   submission: { executiveSummary: "string", designSummary: "string", limitations: "string" },
