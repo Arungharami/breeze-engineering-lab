@@ -1,7 +1,7 @@
 # BREEZE Engineering Lab
 
 **BREEZE Adaptive Cooling System**: *Intelligent Cooling. Engineered for Extreme Environments.*
-Wearable Thermal Management and Engineering Research Platform. Software release 1.0.0 (software maturity, not design validation).
+Wearable Thermal Management and Engineering Research Platform. Software release 1.3.0 (software maturity, not design validation).
 
 Engineering research platform for **Arun Kumar Gharami's independent entry** in the BREEZE Engineering Challenge: design a cooling jacket for people who work in extreme heat.
 
@@ -16,7 +16,7 @@ Engineering research platform for **Arun Kumar Gharami's independent entry** in 
 | Product | Product overview (`/`) | Public landing page: hero render, engineering problem, interactive anatomy, principles, evidence status from records, project overview |
 | | Product anatomy | Nine subsystem sheets: purpose, assumptions, candidates, interfaces, energy, linked risks, evidence, calculations |
 | | 3D design studio | Parametric conceptual model C1: orbit, pan, zoom, views, exploded view, layers, hotspots, isolation, section cuts, wireframe, material map, heat/electrical/distribution overlays, screenshot, fullscreen, SVG drawings, 2D fallback. Not CAD |
-| | Render gallery | R01–R14 render set with metadata and GLB download. Engine: three.js real-time WebGL (no V-Ray or Cycles available) |
+| | Render gallery | 13 rendered views (R01–R12, R14; R13 not rendered) plus a transparent R01, with metadata and GLB download. Engine: three.js real-time WebGL (no V-Ray or Cycles available) |
 | | Specifications | Printable specification sheet; unknown values read "Pending official requirements" or "Not yet validated" |
 | | Presentation | Supplementary judge-facing presentation and concept brochure, printable |
 | Programme | Mission control (`/mission`) | Progress, gate readiness, traceability, evidence, risk, tests and research coverage, all derived from records with the formula shown. Lifecycle pipeline, recommended next actions, pending decisions, open questions |
@@ -61,7 +61,8 @@ npm run build
 npm run test:e2e       # Playwright + axe; builds must exist (run npm run build first)
 npm run seed:csv       # regenerate data/*.csv from lib/seed.ts
 npm run render:assets  # after npm run build: re-render R01–R14 and the GLB (docs/rendering/render-pipeline.md)
-npm run export:submission -- --workspace backup.json  # submission folder, git-ignored (docs/submission-package.md)
+npm run export:submission -- --workspace backup.json  # private submission folder, git-ignored (docs/submission-package.md)
+npm run export:portfolio -- --team "Team"              # public portfolio PDFs, git-ignored (docs/portfolio/)
 ```
 
 `npm run test:e2e` starts `next start` on port 3217 (override with `E2E_PORT`). Locally it uses the installed Microsoft Edge; set `PW_CHANNEL=""` and run `npx playwright install chromium` to use Playwright's Chromium instead.

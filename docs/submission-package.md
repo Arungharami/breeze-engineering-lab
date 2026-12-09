@@ -1,5 +1,12 @@
 # Submission package export
 
+Two packages are kept apart:
+
+- **Package A, public portfolio**: `npm run export:portfolio -- --team "Team" [--institution "Name"]` renders `docs/portfolio/*.md` to `BREEZE_Public_Portfolio/` (five PDFs and a README with hashes). Public information only; every document carries the conceptual, AI-assistance and not-endorsed disclosures.
+- **Package B, private competition submission**: the export described below. Never commit it or publish it, and build the final version only after the permission gate passes.
+
+The BOM workbook's formulas were recalculated in Microsoft Excel on 2026-12-09 against hand-derived values (`docs/engineering/bom-spreadsheet-verification.md`).
+
 ```
 npm run export:submission -- --workspace backup.json --team "Team name" --revision R1 --page-size A4
 ```

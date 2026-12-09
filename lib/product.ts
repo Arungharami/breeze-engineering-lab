@@ -13,7 +13,7 @@ export const PRODUCT = {
   subtitle: "Wearable Thermal Management and Engineering Research Platform",
   lead: "Arun Kumar Gharami",
   repo: "https://github.com/Arungharami/breeze-engineering-lab",
-  release: "1.2.0",
+  release: "1.3.0",
   disclaimer: "Independent project. Not affiliated with, sponsored by or endorsed by ThermaLabs.",
 } as const;
 
