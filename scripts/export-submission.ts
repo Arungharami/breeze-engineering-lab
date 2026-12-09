@@ -26,8 +26,8 @@ import { componentsCsv, diaryMarkdown, reportMarkdown, requirementsCsv, risksCsv
 import { componentTotals } from "../lib/calc.ts";
 import { PRODUCT, MODEL } from "../lib/product.ts";
 import type { Workspace } from "../lib/types.ts";
-import { mdToHtml } from "./lib/md-html.ts";
 import { workbook, ref as cellRef, type Cell } from "./lib/xlsx.ts";
+import { docHtml, renderPdfs } from "./lib/pdf-doc.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -135,48 +135,63 @@ doc("02_BREEZE_Mathematical_Validation.pdf", "Mathematical Validation", [
 copy(join(ROOT, "calculations/breeze_calcs.py"), "Supporting_Evidence/Mathematical_Models/breeze_calcs.py");
 copy(join(ROOT, "calculations/reference_cases.json"), "Supporting_Evidence/Mathematical_Models/reference_cases.json");
 
-/* 03 BOM: spreadsheet with working formulas, plus CSV. */
+/* 03 BOM: spreadsheet with working formulas, plus CSV.
+   The formulas follow componentTotals() in lib/calc.ts: a line is priced only when quantity
+   is a number >= 0, unit price is a number and a currency is given; currencies are never
+   added together; shipping counts only on priced lines. Summary formulas compare against
+   label cells (never quoted literals), so names containing quotes or wildcards are safe.
+   Verified by recalculating in Microsoft Excel (docs/engineering/bom-spreadsheet-verification.md). */
 const tot = componentTotals(ws.components);
-const BOM_HEAD = ["ID", "Subsystem", "Part", "Manufacturer", "Part number", "Quantity", "Unit price", "Currency", "Price status", "Line total", "Unit mass (g)", "Line mass (g)", "Unit power (W)", "Line power (W)", "Supplier URL", "Datasheet URL", "Verified on", "Alternatives", "Notes"];
+const BOM_HEAD = ["ID", "Subsystem", "Part", "Manufacturer", "Part number", "Quantity", "Unit price", "Currency", "Price status", "Line total", "Shipping", "Unit mass (g)", "Line mass (g)", "Unit power (W)", "Line power (W)", "Supplier URL", "Datasheet URL", "Verified on", "Alternatives", "Notes"];
+const C = { sub: 1, qty: 5, price: 6, cur: 7, status: 8, line: 9, ship: 10, mass: 11, lineMass: 12, power: 13, linePower: 14 };
 const n = ws.components.length;
 const bomRows: Cell[][] = [BOM_HEAD, ...ws.components.map((c, i): Cell[] => {
-  const row = i + 1; // 0-based sheet row index
+  const r = i + 1; // 0-based sheet row index
+  const q = cellRef(C.qty, r);
+  const times = (v: number, extra = "") => ({ f: `=IF(AND(ISNUMBER(${q}),ISNUMBER(${cellRef(v, r)})${extra}),IF(${q}>=0,${q}*${cellRef(v, r)},""),"")` });
   return [c.id, c.subsystem || "(none)", c.part, c.manufacturer, c.mpn, c.quantity, c.unitPrice, c.currency, c.priceStatus,
-    { f: `=IF(AND(ISNUMBER(${cellRef(5, row)}),ISNUMBER(${cellRef(6, row)})),${cellRef(5, row)}*${cellRef(6, row)},"")` },
-    c.unitMassG, { f: `=IF(AND(ISNUMBER(${cellRef(5, row)}),ISNUMBER(${cellRef(10, row)})),${cellRef(5, row)}*${cellRef(10, row)},"")` },
-    c.unitPowerW, { f: `=IF(AND(ISNUMBER(${cellRef(5, row)}),ISNUMBER(${cellRef(12, row)})),${cellRef(5, row)}*${cellRef(12, row)},"")` },
+    times(C.price, `,LEN(TRIM(${cellRef(C.cur, r)}))>0`), c.shippingCost,
+    c.unitMassG, times(C.mass), c.unitPowerW, times(C.power),
     c.supplierUrl, c.datasheetUrl, c.sourceDate, c.alternatives, c.assumptions];
 })];
-const last = n; // last data row index
-const range = (colIdx: number) => `BOM!${cellRef(colIdx, 1)}:${cellRef(colIdx, Math.max(1, last))}`;
+const rng = (colIdx: number) => `BOM!$${cellRef(colIdx, 1).replace(/\d+$/, "")}$2:$${cellRef(colIdx, 1).replace(/\d+$/, "")}$${n + 1}`;
+const curU = `UPPER(TRIM(${rng(C.cur)}))`;
 const subsystems = [...new Set(ws.components.map((c) => c.subsystem || "(none)"))].sort();
-const currencies = [...new Set(ws.components.map((c) => c.currency.trim().toUpperCase()).filter(Boolean))].sort();
-const summary: Cell[][] = [
-  ["Summary (formulas recalculate on open)", null, null, null],
-  ["Subsystem", "Cost (sum of line totals, all currencies)", "Mass (g)", "Power (W)"],
-  ...subsystems.map((s): Cell[] => [s, { f: `=SUMIF(${range(1)},"${s}",${range(9)})` }, { f: `=SUMIF(${range(1)},"${s}",${range(11)})` }, { f: `=SUMIF(${range(1)},"${s}",${range(13)})` }]),
-  ["Total", { f: `=SUM(${range(9)})` }, { f: `=SUM(${range(11)})` }, { f: `=SUM(${range(13)})` }],
-  [null, null, null, null],
-  ["Currency", "Cost", null, null],
-  ...currencies.map((cur): Cell[] => [cur, { f: `=SUMIF(${range(7)},"${cur}",${range(9)})` }, null, null]),
-  [null, null, null, null],
-  ["Lines without a price", { f: `=COUNTBLANK(${range(6)})` }, null, null],
-  ["Lines with an estimated (unverified) price", { f: `=COUNTIF(${range(8)},"estimated")` }, null, null],
-  ["Lines without a mass", { f: `=COUNTBLANK(${range(10)})` }, null, null],
-  [null, null, null, null],
+const priced = ws.components.filter((c) => typeof c.quantity === "number" && c.quantity >= 0 && typeof c.unitPrice === "number" && c.currency.trim());
+const currencies = [...new Set(priced.map((c) => c.currency.trim().toUpperCase()))].sort();
+const pairs = [...new Set(priced.map((c) => JSON.stringify([c.subsystem || "(none)", c.currency.trim().toUpperCase()])))].sort().map((k) => JSON.parse(k) as [string, string]);
+const summary: Cell[][] = [["Summary (formulas recalculate on open)", null, null, null], ["Subsystem", "Mass (g)", "Power (W)", null]];
+const at = () => summary.length; // 0-based index of the row about to be added
+if (n === 0) summary.push(["No component lines recorded.", null, null, null]);
+else {
+  for (const s of subsystems) { const r = at(); summary.push([s, { f: `=SUMPRODUCT((${rng(C.sub)}=$A${r + 1})*1,${rng(C.lineMass)})` }, { f: `=SUMPRODUCT((${rng(C.sub)}=$A${r + 1})*1,${rng(C.linePower)})` }, null]); }
+  summary.push(["Total", { f: `=SUM(${rng(C.lineMass)})` }, { f: `=SUM(${rng(C.linePower)})` }, null]);
+  summary.push([null, null, null, null], ["Currency (never added together)", "Cost of priced lines", "Shipping", "Priced lines"]);
+  if (!currencies.length) summary.push(["No priced lines.", null, null, null]);
+  for (const cur of currencies) { const r = at(); summary.push([cur, { f: `=SUMPRODUCT((${curU}=$A${r + 1})*1,${rng(C.line)})` }, { f: `=SUMPRODUCT((${curU}=$A${r + 1})*ISNUMBER(${rng(C.line)}),${rng(C.ship)})` }, { f: `=SUMPRODUCT((${curU}=$A${r + 1})*ISNUMBER(${rng(C.line)}))` }]); }
+  summary.push([null, null, null, null], ["Subsystem", "Currency", "Cost of priced lines", null]);
+  if (!pairs.length) summary.push(["No priced lines.", null, null, null]);
+  for (const [s, cur] of pairs) { const r = at(); summary.push([s, cur, { f: `=SUMPRODUCT((${rng(C.sub)}=$A${r + 1})*(${curU}=$B${r + 1}),${rng(C.line)})` }, null]); }
+  summary.push([null, null, null, null],
+    ["Lines without a usable price (no price, no currency or invalid quantity)", { f: `=ROWS(${rng(C.line)})-COUNT(${rng(C.line)})` }, null, null],
+    ["Priced lines with an estimated (unverified) price", { f: `=SUMPRODUCT((${rng(C.status)}="estimated")*ISNUMBER(${rng(C.line)}))` }, null, null],
+    ["Lines with a missing or negative quantity", { f: `=ROWS(${rng(C.qty)})-COUNTIF(${rng(C.qty)},">=0")` }, null, null],
+    ["Lines without a mass", { f: `=ROWS(${rng(C.lineMass)})-COUNT(${rng(C.lineMass)})` }, null, null],
+    ["Lines without a power value", { f: `=ROWS(${rng(C.linePower)})-COUNT(${rng(C.linePower)})` }, null, null]);
+}
+summary.push([null, null, null, null],
   [seed ? "SEED DATA, NOT A SUBMISSION." : deliverableReady("components") ? "All BOM readiness checks pass." : "DRAFT: BOM readiness checks fail. Prices, part numbers and datasheets come only from dated supplier pages.", null, null, null],
-  [`Generated ${today} from ${source}. Revision ${revision}.`, null, null, null],
-];
+  [`Generated ${today} from ${source}. Revision ${revision}.`, null, null, null]);
 write("03_BREEZE_Bill_of_Materials.xlsx", workbook([
-  { name: "BOM", rows: bomRows, widths: [10, 14, 34, 18, 18, 9, 11, 9, 12, 11, 12, 12, 12, 12, 30, 30, 12, 24, 30] },
-  { name: "Summary", rows: summary, widths: [44, 22, 14, 14], headerRows: 2 },
+  { name: "BOM", rows: bomRows, widths: [10, 16, 34, 18, 18, 9, 11, 9, 12, 11, 10, 12, 12, 12, 12, 30, 30, 12, 24, 30] },
+  { name: "Summary", rows: summary, widths: [48, 22, 16, 14], headerRows: 2 },
 ]));
 write("Supporting_Evidence/Verification_Records/bom.csv", componentsCsv(ws));
 const bomSummaryMd = [
   "## Totals from the records (computed by the exporter, for cross-checking the spreadsheet)",
   "",
   ...tot.byCurrency.map((c) => `- ${c.currency}: ${c.total.toFixed(2)} over ${c.lines} line(s), plus shipping ${c.shipping.toFixed(2)}`),
-  `- Lines without a price: ${tot.missingPrice}; with an estimated (unverified) price: ${tot.estimatedPrice}`,
+  `- Lines without a usable price: ${tot.missingPrice}; priced lines with an estimated (unverified) price: ${tot.estimatedPrice}; lines with a missing or negative quantity: ${tot.missingQuantity}`,
   `- Mass: ${(tot.massG / 1000).toFixed(3)} kg; ${tot.massMissing} line(s) without a mass`,
   `- Power: ${tot.powerW.toFixed(2)} W; ${tot.powerMissing} line(s) without a power value`,
   "",
@@ -269,58 +284,19 @@ write("00_Submission_Manifest/final-checklist.md", [
 const brand = readFileSync(join(ROOT, "public/brand/breeze-wordmark.svg"), "utf8");
 const docRevisions: { file: string; title: string; revision: string; status: string; pages?: number }[] = [];
 function pageHtml(d: Doc): string {
-  const { html, headings } = mdToHtml(d.md);
   const ready = d.deliverable ? deliverableReady(d.deliverable) : r.ready;
   const status = seed ? "SEED DATA, NOT A SUBMISSION" : ready ? "READY FOR REVIEW" : `DRAFT, ${r.status.toUpperCase()}`;
-  const toc = headings.filter((h) => h.level === 2 || (h.level === 3 && h.number)).map((h) => `<li class="l${h.level}"><a href="#${h.id}">${h.number ? `<span class="num">${h.number}</span> ` : ""}${h.text.replace(/[<>&]/g, "")}</a></li>`).join("");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${d.title}</title><style>
-  @page { size: ${pageSize}; margin: 18mm 16mm 20mm; }
-  :root { --ink: #111827; --navy: #0B1220; --steel: #9CA3AF; --ice: #0369a1; --rule: #d1d5db; }
-  body { font: 10pt/1.45 "Segoe UI", Arial, sans-serif; color: var(--ink); }
-  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; border-left: 6px solid #38BDF8; padding-left: 12mm; }
-  .cover svg { width: 70mm; height: auto; }
-  .cover h1 { font-size: 26pt; margin: 0 0 4mm; color: var(--navy); }
-  .cover .tag { color: #374151; font-size: 12pt; }
-  .cover dl { display: grid; grid-template-columns: 38mm 1fr; gap: 2mm 6mm; font-size: 10pt; }
-  .cover dt { color: #4b5563; } .cover dd { margin: 0; }
-  .stamp { display: inline-block; border: 2px solid #b45309; color: #b45309; padding: 2mm 4mm; font-weight: 700; letter-spacing: .04em; }
-  .toc { page-break-after: always; } .toc ol { list-style: none; padding: 0; } .toc li { margin: 1mm 0; } .toc .l3 { padding-left: 8mm; font-size: 9.5pt; }
-  .toc a { color: var(--ink); text-decoration: none; }
-  h2 { font-size: 14pt; color: var(--navy); border-bottom: 2px solid #38BDF8; padding-bottom: 1mm; margin-top: 8mm; break-after: avoid; }
-  h3 { font-size: 11.5pt; color: var(--navy); margin-top: 5mm; break-after: avoid; } h4 { font-size: 10.5pt; }
-  .num { color: var(--ice); font-variant-numeric: tabular-nums; margin-right: 1mm; }
-  table { border-collapse: collapse; width: 100%; margin: 3mm 0; font-size: 8.5pt; page-break-inside: auto; }
-  caption { caption-side: top; text-align: left; font-weight: 600; color: #374151; padding-bottom: 1mm; }
-  th, td { border: 1px solid var(--rule); padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; overflow-wrap: break-word; word-break: normal; hyphens: manual; }
-  th { background: #f1f5f9; white-space: nowrap; } thead { display: table-header-group; } tr { break-inside: avoid; }
-  caption, h2, h3 { break-after: avoid; } table { break-before: auto; }
-  blockquote { margin: 2mm 0; padding: 1mm 4mm; border-left: 3px solid #b45309; background: #fffbeb; }
-  blockquote p { margin: 1mm 0; }
-  li.task { list-style: none; margin-left: -5mm; } li.task .box { display: inline-block; width: 5mm; font-weight: 700; }
-  li.task.done .box { color: #15803d; } li.task.open .box { color: #b91c1c; }
-  a { color: var(--ice); overflow-wrap: anywhere; } code { font-size: 9pt; }
-  </style></head><body>
-  <section class="cover"><div>${brand}</div>
-  <div><h1>${d.title}</h1><p class="tag">${PRODUCT.name}<br>${PRODUCT.tagline}</p><p class="stamp">${status}</p></div>
-  <dl><dt>Project lead</dt><dd>${PRODUCT.lead}</dd><dt>Team</dt><dd>${team || "(not set: pass --team)"}</dd><dt>Competition</dt><dd>ThermaLabs BREEZE Engineering Challenge</dd><dt>Design revision</dt><dd>Concept ${MODEL.revision} (conceptual, not validated)</dd><dt>Document revision</dt><dd>${revision}</dd><dt>Date</dt><dd>${today}</dd><dt>Source</dt><dd>${source}</dd></dl></section>
-  <section class="toc"><h2 style="border:0">Contents</h2><ol>${toc}</ol></section>
-  ${html}</body></html>`;
+  return docHtml({
+    title: d.title, md: d.md, subtitle: [PRODUCT.name, PRODUCT.tagline], stamp: status,
+    coverRows: [["Project lead", PRODUCT.lead], ["Team", team || "(not set: pass --team)"], ["Competition", "ThermaLabs BREEZE Engineering Challenge"], ["Design revision", `Concept ${MODEL.revision} (conceptual, not validated)`], ["Document revision", revision], ["Date", today], ["Source", source]],
+  }, pageSize, brand);
 }
 if (makePdf) {
-  const { chromium } = await import("@playwright/test");
-  const browser = await chromium.launch(process.env.PW_CHANNEL === "" || process.env.CI ? {} : { channel: process.env.PW_CHANNEL ?? "msedge" });
-  const page = await browser.newPage();
-  for (const d of docs) {
-    await page.setContent(pageHtml(d), { waitUntil: "load" });
-    const pdf = await page.pdf({
-      format: pageSize, printBackground: true, displayHeaderFooter: true, margin: { top: "18mm", bottom: "20mm", left: "16mm", right: "16mm" },
-      headerTemplate: "<span></span>",
-      footerTemplate: `<div style="font:8px Arial;color:#4b5563;width:100%;padding:0 16mm;display:flex;justify-content:space-between"><span>${PRODUCT.name} · ${d.title} · Rev ${revision}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`,
-    });
-    write(d.file, pdf);
-    docRevisions.push({ file: d.file, title: d.title, revision, status: d.deliverable && deliverableReady(d.deliverable) ? "ready for review" : `draft (${r.status})`, pages: (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length });
-  }
-  await browser.close();
+  const rendered = await renderPdfs(docs.map((d) => ({ html: pageHtml(d), footer: `${PRODUCT.name} · ${d.title} · Rev ${revision}` })), pageSize);
+  docs.forEach((d, i) => {
+    write(d.file, rendered[i].pdf);
+    docRevisions.push({ file: d.file, title: d.title, revision, status: d.deliverable && deliverableReady(d.deliverable) ? "ready for review" : `draft (${r.status})`, pages: rendered[i].pages });
+  });
 } else {
   for (const d of docs) docRevisions.push({ file: d.file, title: d.title, revision, status: "PDF not rendered (--no-pdf)" });
 }

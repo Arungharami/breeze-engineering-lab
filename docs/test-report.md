@@ -4,6 +4,24 @@ Results of commands actually run. A check is listed as passed only if it ran and
 
 Environment: Windows 11, Node.js 26.4, Python 3, Microsoft Edge (Playwright channel `msedge`). Date: 2026-12-07.
 
+## 1.3.0 (branch `feature/public-portfolio-and-verification`, 2026-12-09, local run)
+
+| Check | Result |
+|---|---|
+| `npm ci` | Passed, 0 vulnerabilities |
+| `npm run typecheck` | Passed |
+| `npm test` | 76 of 76 passed (adds the BOM workbook regression test and the figure/caption converter test) |
+| `npm run test:py` | 17 of 17 passed |
+| `npm run build` | Passed, 29 routes |
+| `npm run test:e2e` | 131 of 131 passed |
+| Production (1.2.0, before this branch) | All 26 page routes HTTP 200 |
+| BOM workbook in Microsoft Excel 16.0 | Opened and recalculated; every value matched the hand-derived expectations after the fix (docs/engineering/bom-spreadsheet-verification.md). Before the fix, Excel refused a workbook whose subsystem name contained a quote |
+| Public portfolio PDFs | 5 documents (4, 10, 5, 4, 3 pages); every page rasterised and reviewed; fixed literal asterisks, plain-text list markers in the disclosure box, a table header split from its rows and a one-line overflow page |
+| Submission PDFs after the layout refactor (seed) | Rendered; 15, 5, 3, 3 pages (longer literature section); pages reviewed for layout |
+| Render manifest | 42 files and the GLB match their SHA-256 |
+
+The studio screenshot flake is unchanged in status: no repeated CI runs have been made to show it is gone.
+
 ## 1.2.0 (branch `feature/competition-final-submission`, 2026-12-08, local run)
 
 | Check | Result |

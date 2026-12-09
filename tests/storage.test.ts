@@ -179,7 +179,9 @@ test("abstract notes are labelled abstract-only and every reference keeps verifi
   for (const r of REFERENCES_WITH_ABSTRACTS) {
     assert.equal(r.metadataVerified, true);
     assert.equal(r.status, "to-review"); // abstract reading is not a full review
-    if (ABSTRACT_REVIEWS[r.id]) assert.match(r.verifiedNote, /Full text not reviewed/);
-    else assert.equal(r.keyFindings, "");
+    const a = ABSTRACT_REVIEWS[r.id];
+    if (a && !a.fullText) assert.match(r.verifiedNote, /Full text not reviewed/);
+    if (a?.fullText) assert.match(r.verifiedNote, /Full text read .* Not yet checked by the project lead/);
+    if (!a) assert.equal(r.keyFindings, ""); // unread sources carry no findings
   }
 });

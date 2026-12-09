@@ -1,5 +1,15 @@
 # Audit and competition blockers
 
+## Update 2026-12-09 (release 1.3)
+
+- **Release state.** PR #5 (1.2.0) was merged to `main` by the owner (`46767fe`); CI on `main` passed. Production serves 1.2.0 and all 26 page routes return HTTP 200. On a clean `main`: `npm ci` (0 vulnerabilities), typecheck, 74 unit, 17 Python, build (29 routes) and 131 browser tests passed.
+- **Render inventory.** 13 unique views (R01–R12, R14) plus one transparent variant of R01, 42 WebP files at three widths, all matching the manifest's SHA-256; the GLB matches too. R13 was not rendered. A 2026-12-08 report that said "12 renders" was wrong.
+- **Spreadsheet.** Opening the BOM workbook in Microsoft Excel found a real defect (Excel refused files whose subsystem names contain a quote) and two logic errors (mixed-currency totals, rules different from the app). Fixed and verified in Excel; see `bom-spreadsheet-verification.md`.
+- **Research.** 3 full texts read (DuBois 1916, Hong 2019, Dąbrowska 2025), 13 abstract-only, 6 unread. See `docs/research/evidence-table.md`.
+- **Benchmark.** Six products verified on manufacturer pages; only CompCooler publishes cooling watts.
+- **Gate.** Unchanged: all six permission checks unconfirmed. Applications close 12 December 2026; selection by 18 December 2026.
+- **Public portfolio (Package A)** can now be generated (`npm run export:portfolio`). The private submission (Package B) stays blocked.
+
 ## Update 2026-12-08 (release 1.2)
 
 - PRs #1–#4 merged; production on `ea46ee4` (1.1.0).

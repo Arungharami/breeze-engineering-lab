@@ -1,6 +1,6 @@
 {
   "name": "breeze-engineering-lab",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "Arun Kumar Gharami's independent engineering research platform for the BREEZE cooling-jacket challenge.",
@@ -14,6 +14,7 @@
     "test:py": "python -m unittest discover -s calculations -p \"test_*.py\"",
     "test:e2e": "playwright test",
     "render:assets": "node scripts/render-assets.ts",
+    "export:portfolio": "node scripts/export-portfolio.ts",
     "export:submission": "node scripts/export-submission.ts"
   },
   "engines": {
