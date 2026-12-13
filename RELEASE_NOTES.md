@@ -1,5 +1,21 @@
 # Release notes
 
+## 1.3.0: Public portfolio, spreadsheet fix and research evidence (branch `feature/public-portfolio-and-verification`, unreleased)
+
+The permission gate is still not met: no architecture, scores, parts or geometry changed. 1.2.0 was merged in PR #5.
+
+### Fixed
+- **BOM spreadsheet.** Recalculating the workbook in Microsoft Excel showed that a subsystem name containing a double quote made Excel refuse to open the file, that costs in different currencies were added together, and that rules differed from the app (negative quantities, blank currency, shipping, estimated-price count). Summary formulas now compare against label cells, never quoted literals; cost is reported only per currency and per subsystem–currency pair; line rules match `componentTotals`. Verified in Excel against hand-derived values (docs/engineering/bom-spreadsheet-verification.md); regression test added.
+
+### Added
+- `npm run export:portfolio`: public engineering portfolio (Package A, five PDFs and a README with hashes) from `docs/portfolio/`, with the disclosures on every document. Output is git-ignored.
+- Shared PDF layout module (`scripts/lib/pdf-doc.ts`) used by both exporters; the Markdown converter now supports numbered figures with captions, table captions (`Table: …`) and lists inside block quotes.
+- Research: full texts read for DuBois 1916 (body surface area formula reproduced by hand), Hong 2019 and Dąbrowska 2025; abstract notes from OpenAlex for NIOSH 2016 and Mokhtari 2014/2015. Each record says what was read; AI-read full texts are marked as not yet checked by the project lead. Literature evidence table (docs/research/evidence-table.md) with four separate review levels.
+- Benchmark: four more products verified on manufacturer pages on 2026-12-09 (Makita DFJ214 fan jacket, Ergodyne Chill-Its 6225 PCM vest, Polar Products Cool Flow liquid vest, Sony REON POCKET 6).
+
+### Not changed
+- Data schema (still v4). Browsers that already hold a v4 workspace keep their own research notes; the new notes appear in the seed and in a fresh workspace.
+
 ## 1.2.0: Submission package and research evidence (branch `feature/competition-final-submission`, unreleased)
 
 The permission gate is still not met, so this release contains preparation only: no architecture, scores, parts or geometry changes.

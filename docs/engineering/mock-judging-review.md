@@ -33,3 +33,9 @@ Risk: the existing models are steady-state energy balances. Judges may ask for t
 - **AI assistance.** The rules page says AI may help with spelling or translation in the application, "but please don't let it think for you". The design-round policy is in the entry agreement. Until it is confirmed, engineering decisions must be the team's own, and the diary must record them truthfully.
 - **Publication.** The public repository and website must not carry competition-specific design work: the rules say teams hand over everything made for the competition, and designs may be shared with other teams.
 - **Time.** The design round is three weeks over the winter break (21 December to 11 January). The tooling is ready, so that time can go on engineering.
+
+## Addendum 2026-12-09
+
+- **Maths.** Two full-text sources are warnings for any thermoelectric concept: a flexible module rated at 76.5 W gave 1.39 W in garment-like tests at 35 °C (Dąbrowska 2025), and the published wearable COP of 1.7 (Hong 2019) was measured at a resting 87 W/m² heat load with ambient no higher than 36 °C. A judge will expect sizing from measured, garment-level heat flux, not datasheet Q_max.
+- **Ingenuity.** Five of six benchmarked products publish no cooling power in watts. A design that states and justifies its delivered cooling (heat removed from the wearer, with conditions) would address a real gap. This is a hypothesis to test after the brief, not a claim.
+- **Realistic construction.** The priced list's spreadsheet formulas are now verified in Excel; component data stay empty until parts are selected after the gate.

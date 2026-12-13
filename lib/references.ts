@@ -1,8 +1,8 @@
 // Research references whose bibliographic metadata was confirmed against Crossref
-// (or the publisher's page) on 2026-12-07. Only title, authors, venue, year and DOI
-// were checked. Nobody has read the content yet: key findings, methodology,
-// parameters and conditions stay blank until someone reads the source and records
-// them. "Relevance" says why the source is a candidate to read; it is not a finding.
+// (or the publisher's page) on 2026-12-07. Key findings, methodology, parameters and
+// conditions stay blank until someone reads the source. Notes from abstracts and the
+// few full texts read so far are in ABSTRACT_REVIEWS below, each labelled with what was
+// read. "Relevance" says why the source is a candidate to read; it is not a finding.
 
 import type { ResearchRecord } from "./types.ts";
 
@@ -39,10 +39,10 @@ export const VERIFIED_REFERENCES: ResearchRecord[] = [
     "G. Havenith", "1999-07 (The Annals of Occupational Hygiene 43(5), 289–296)", "10.1016/S0003-4878(99)00051-4",
     "Candidate source for how clothing insulation and vapour resistance limit heat loss, relevant to the garment layers."),
   ref("res-dubois-1916", "Human thermal regulation",
-    "Clinical calorimetry (Crossref title: \"CLINICAL CALORIMETRY\")",
+    "Clinical calorimetry. Tenth paper: a formula to estimate the approximate surface area if height and weight be known",
     "D. Du Bois; E. F. Du Bois", "1916-06 (Archives of Internal Medicine XVII(6_2), 863)", "10.1001/archinte.1916.00080130010002",
-    "Candidate source for the body surface area formula if body area is needed in the energy balance. Crossref lists the series title only; confirm the paper's full title and formula before citing.",
-    "Crossref record confirmed on 2026-12-07 with the short title \"CLINICAL CALORIMETRY\". Full title and content not yet checked."),
+    "Source of the body surface area formula used when the energy balance needs body area.",
+    "Crossref record confirmed on 2026-12-07 (Crossref lists only the series title \"CLINICAL CALORIMETRY\"; the full title was taken from the paper itself)."),
   ref("res-mokhtari-2014", "Wearable thermal management",
     "Personal cooling garments: a review",
     "Motahareh Mokhtari Yazdi; Mohammad Sheikhzadeh", "2014 (The Journal of The Textile Institute 105(12), 1231–1250)", "10.1080/00405000.2014.895088",
@@ -107,13 +107,25 @@ export const VERIFIED_REFERENCES: ResearchRecord[] = [
 ];
 
 /**
- * Notes taken from the PubMed abstracts, read on 2026-12-08. Abstract only: the full
- * texts have not been reviewed, so methods and numbers here are as the abstract states
- * them and may omit conditions. Records without a PubMed abstract are not listed.
+ * Reading notes. Most come from abstracts (PubMed, read 2026-12-08; OpenAlex, read
+ * 2026-12-09): methods and numbers are as the abstract states them and may omit
+ * conditions. Entries with fullText: true were read in full text on 2026-12-09 by the AI
+ * assistant and still need the project lead's check. Records with nothing readable are
+ * not listed.
  */
-export interface AbstractReview { pmid: string; keyFindings: string; methodology: string; conditions: string; parameters: string; limitations: string }
+export interface AbstractReview {
+  /** PubMed ID when the notes come from the PubMed abstract. */
+  pmid?: string;
+  /** What was read, when and from where, when not a PubMed abstract. Must say "Full text not reviewed" unless the full text was read. */
+  basis?: string;
+  /** True only when the full text (not just the abstract) was read. */
+  fullText?: boolean;
+  keyFindings: string; methodology: string; conditions: string; parameters: string; limitations: string;
+}
 
 const ABSTRACT = (pmid: string) => `From the PubMed abstract (PMID ${pmid}), read 2026-12-08. Full text not reviewed.`;
+const OPENALEX = (work: string) => `From the abstract in the OpenAlex record (${work}), read 2026-12-09. Full text not reviewed.`;
+const FULLTEXT = (where: string, read: string) => `Full text read 2026-12-09 by the AI assistant (${where}); ${read}. Not yet checked by the project lead.`;
 
 export const ABSTRACT_REVIEWS: Record<string, AbstractReview> = {
   "res-flouris-2018": {
@@ -197,20 +209,55 @@ export const ABSTRACT_REVIEWS: Record<string, AbstractReview> = {
     limitations: "Moderate test conditions (30 °C); abstract gives no cooling power, mass or runtime.",
   },
   "res-hong-2019": {
-    pmid: "31114803",
-    keyFindings: "Flexible wearable thermoelectric device delivering more than 10 °C cooling effect with COP > 1.5 and long-term active cooling, using double elastomer layers and rigid high-ZT thermoelectric pillars.",
-    methodology: "Device design and laboratory characterisation.",
-    conditions: "Not stated in the abstract.",
-    parameters: "Cooling effect > 10 °C; COP > 1.5.",
-    limitations: "Abstract does not state the heat load, area or ambient behind the COP; device-level, not a full garment.",
+    fullText: true,
+    basis: FULLTEXT("Europe PMC full text, PMC6524982", "results and discussion, figures 1–4 and materials and methods read; supplementary material not read"),
+    keyFindings: "A 5 cm × 5 cm flexible thermoelectric device (Bi-Te pillars 1 × 1 × 5 mm, 3 mm gap, between two stretchable Ecoflex/AlN sheets with a 4 mm air gap) cooled the surface beneath it by 7.3 °C at 140 mA with only natural convection and radiation, sustained for about 8 h; with 5 km/h wind the maximum cooling was more than 13 °C. Measured COP 1.7 at 7 °C cooling (7.6 for heating). The low device thermal conductance (32 W m⁻² K⁻¹) is what allows active cooling without a heat sink.",
+    methodology: "Device fabrication; bench characterisation on a thin-film heater at a fixed 87 W/m² (simulated resting metabolic heat flux) with currents from −60 to 140 mA; finite element simulation; a PID-controlled thermoregulation demonstration on a 1.2 cm PDMS skin phantom in a temperature-controlled chamber; power generation on a wearer's arm.",
+    conditions: "Heater flux 87 W/m²; natural convection (h_air about 10 W m⁻² K⁻¹) or 5 km/h wind (about 20 W m⁻² K⁻¹); thermoregulation ambient 19–33 °C (natural) and 15–36 °C (wind); indoor 22 °C for the on-skin generation tests.",
+    parameters: "G_TED 32 W m⁻² K⁻¹; Seebeck 196 µV/K per pillar; resistance 7.9 Ω; device ZT 0.71; areal mass 0.56 g/cm²; thickness 6 mm; ΔT 7.3 °C at 140 mA; COP 1.7 (cooling); about 8 h sustained.",
+    limitations: "Bench test on a heater and skin phantom, not a human cooling trial; heat load 87 W/m² is a resting value, far below heavy work; ambient no higher than 36 °C; a 25 cm² device, not a garment; the paper's whole-body figure (about 90 W electrical for 150 W metabolic heat over 1.8 m²) is an extrapolation, not a measurement.",
   },
   "res-dabrowska-2025": {
-    pmid: "39942299",
-    keyFindings: "Six flexible thermoelectric modules tested on a skin model in a microclimate chamber. Best module (85 × 68 × 6 mm): maximum cold-side heat flow 1.39 W at 0.35 W electrical input; other modules would need two to five units for similar values.",
-    methodology: "Laboratory comparison using a skin model; heat flow and electrical parameters measured to compute COP.",
-    conditions: "Microclimate chamber; conditions beyond this not stated in the abstract.",
-    parameters: "1.39 W heat flow at 0.35 W input for an 85 × 68 mm module.",
-    limitations: "Watt-level heat flow per module; whole-garment cooling would need many modules and hot-side rejection.",
+    fullText: true,
+    basis: FULLTEXT("MDPI open-access PDF, CC BY", "sections 2 (materials and methods), 3 (results, tables 2–3) and 5 (conclusions) read; discussion read in part"),
+    keyFindings: "Six flexible TEGway thermoelectric modules were tested on a heated-plate 'skin model' under isothermal conditions with a fabric layer and a superabsorbent heat sink. Best module (169, 85 × 68 × 6 mm): maximum cold-side heat flow 1.39 ± 0.07 W at 0.26 A and 0.344 W electrical input (COP 4.0 ± 0.3). Measured heat flux was only 19–26 mW/cm² (190–260 W/m²) for all modules. The same module is rated by its maker at 76.5 W maximum cold-side heat flow (at the rated 6 A and ΔT = 0): the measured maximum is under 2 % of the rating. COP fell with rising current, and a 0.05 A change altered COP significantly.",
+    methodology: "Laboratory comparison: current and voltage at the module leads, plate heating power as the cold-side heat flow; heat flow and power fitted with second-order polynomials of current to locate the maximum; standard uncertainties reported.",
+    conditions: "Ambient and plate 35 °C (isothermal), 40 % RH, air speed 1 m/s, WEISS WK11 340 microclimate chamber; multi-shield fabric (0.016 m²·K/W) between plate and module; heat sink of superabsorbent non-woven fabric.",
+    parameters: "Module 169: Q_m 1.39 W, I_m 0.26 A, P_e 0.344 W, q 24 mW/cm², COP 4.0; maker's rating Q_c 76.5 W, 6 A, 22 V, 132 W (ΔT = 0). Table 3 of the paper lists all six modules.",
+    limitations: "Isothermal plate (no skin-to-ambient gradient), one ambient condition, passive textile heat sink; no human participants; modules from one manufacturer.",
+  },
+  "res-dubois-1916": {
+    fullText: true,
+    basis: FULLTEXT("public-domain scan via the Internet Archive, linked from OpenAlex", "all nine pages read"),
+    keyFindings: "Height–weight formula for body surface area: A = W^0.425 × H^0.725 × 71.84, with A in cm², W in kg and H in cm (log A = 0.425 log W + 0.725 log H + 1.8564). Worked example in the paper: 150 cm and 60 kg give about 1.55 m² (checked by hand: 1.549 m²). Stated error for the linear and height–weight formulas: maximum ±5 %, average ±1.5 %; Meeh's weight-only formula overestimates by about 15 % on average.",
+    methodology: "Exponents and constant fitted to subjects whose surface area had been measured directly (the paper's nine laboratory subjects), choosing the exponents that minimised the spread of the constant C.",
+    conditions: "Adult subjects measured in the Sage calorimeter laboratory; heights in cm, weights in kg.",
+    parameters: "Exponents 0.425 (weight) and 0.725 (height); constant 71.84 (A in cm²).",
+    limitations: "Fitted to a very small sample (nine subjects); the authors say maximum errors apply to people of unusual body shape.",
+  },
+  "res-mokhtari-2014": {
+    basis: OPENALEX("W2145509831"),
+    keyFindings: "Review covering human thermoregulation in relation to cooling garments, a classification of personal cooling garments, their testing procedures and the parameters affecting cooling-garment efficiency. The abstract reports no numerical results.",
+    methodology: "Literature review.",
+    conditions: "Not stated in the abstract.",
+    parameters: "None given in the abstract.",
+    limitations: "Abstract only; the classification and test methods themselves have not been read.",
+  },
+  "res-mokhtari-2015": {
+    basis: OPENALEX("W2156211005"),
+    keyFindings: "Finite element model (ANSYS) of the body–garment–environment system for a PCM cooling vest. The model predicted that PCM heat absorption lowers skin temperature by at least 2.6 °C; average heat absorption by the PCM bags was 215.4 W/m² at the start and 128.7 W/m² within one hour. The authors report good agreement with subjective tests.",
+    methodology: "Finite element thermal analysis in ANSYS, compared with subjective (human) tests.",
+    conditions: "Not stated in the abstract.",
+    parameters: "Skin temperature reduction at least 2.6 °C; PCM heat absorption 215.4 W/m² (start) and 128.7 W/m² (about 1 h).",
+    limitations: "Abstract only; ambient conditions, PCM type and the validation data are not stated in it.",
+  },
+  "res-niosh-2016": {
+    basis: OPENALEX("W4233025275"),
+    keyFindings: "Revised (2016) NIOSH criteria document for occupational exposure to heat and hot environments, updating the 1972 and 1986 versions. Covers heat-related illnesses (heat stroke, heat exhaustion, heat syncope, heat cramps, heat rash), risk factors, physiological responses to heat, effects of clothing on heat exchange, and recommendations for control and prevention. Notes heat also raises injury risk (sweaty palms, fogged safety glasses, dizziness).",
+    methodology: "Criteria document: critical review of scientific and technical information.",
+    conditions: "Occupational exposure in the United States.",
+    parameters: "None given in the abstract; the recommended exposure limits are in the full document and have not been read.",
+    limitations: "Abstract only. A recommendation to regulators, not a regulation; not a design target unless the brief adopts it.",
   },
 };
 
@@ -218,5 +265,6 @@ export const ABSTRACT_REVIEWS: Record<string, AbstractReview> = {
 export const REFERENCES_WITH_ABSTRACTS: ResearchRecord[] = VERIFIED_REFERENCES.map((r) => {
   const a = ABSTRACT_REVIEWS[r.id];
   if (!a) return r;
-  return { ...r, keyFindings: a.keyFindings, methodology: a.methodology, conditions: a.conditions, parameters: a.parameters, limitations: a.limitations, verifiedNote: `${r.verifiedNote.replace(" Content not yet read or reviewed.", "")} ${ABSTRACT(a.pmid)}` };
+  const note = a.basis ?? ABSTRACT(a.pmid ?? "unknown");
+  return { ...r, keyFindings: a.keyFindings, methodology: a.methodology, conditions: a.conditions, parameters: a.parameters, limitations: a.limitations, verifiedNote: `${r.verifiedNote.replace(" Content not yet read or reviewed.", "")} ${note}` };
 });
